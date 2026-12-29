@@ -2,17 +2,17 @@
 name: atelier-ui
 description: >
   Translates classic world paintings into museum-grade, art-directed Web and App UI design systems
-  by fetching and visually inspecting the actual painting, decomposing it across 7 artistic
-  dimensions (spatial architecture, art-directed artwork integration, lighting/atmosphere, surface
-  materiality, expressive typography, custom SVG motifs, and kinetic micro-interactions), and
-  compiling WCAG-verified OKLCH tokens plus production UI code.
+  by acquiring and visually inspecting the actual painting with the agent's native web and vision
+  tools, decomposing it across 7 artistic dimensions (spatial architecture, art-directed artwork
+  integration, lighting/atmosphere, surface materiality, expressive typography, custom SVG motifs,
+  and kinetic micro-interactions), and compiling WCAG-verified OKLCH tokens plus production UI code.
   Use for portfolios, landing pages, editorial sites, blogs, documentation portals, SaaS dashboards,
   AI/dev tools, mobile web apps, or rescuing timid/generic AI-generated interfaces.
   Triggers: "用名画美化这个页面", "从世界名画获取设计灵感", "去掉AI味", "给页面换个名画风格",
   "名画设计系统", "make this UI look like Hopper's Nighthawks", "painting-inspired design system",
   "fix AI slop UI", "redesign this page like a painting", "atelier-ui".
-  Zero API keys; includes stdlib Python scripts for public-domain painting fetching, WCAG 2.1
-  OKLCH contrast auditing, and anti-slop + anti-timid-skinning verification.
+  Zero API keys; includes deterministic stdlib Python scripts for WCAG 2.1 OKLCH contrast auditing
+  and anti-slop + anti-timid-skinning verification.
 ---
 
 # atelier-ui (v2) — Painting-to-UI Art Direction & Design System Controller
@@ -33,11 +33,15 @@ art-directed, WCAG-verified frontend tokens and production UI code.
      (APCA `Lc >= 60` body / `Lc >= 45` large guidance). Harmonize semantic colors to the painting's
      temperature.
 3. **Curated Artwork & Materiality Craft (Ban Kitsch, Not Art)**:
-   - **DO** integrate the real downloaded painting via art-directed cropped detail plates
-     (`object-position`), soft-masked atmospheric hero backdrops with WCAG-safe readability scrims,
-     museum exhibition plaques, and subtle inline SVG painterly textures (`feTurbulence`).
-   - **BAN** raw unmasked busy JPEG backgrounds behind unstyled body text, gilded clip-art frames,
-     illegible script body fonts, and leaking painting/style names into product UI headings.
+   - **DO** integrate the real downloaded painting via art-directed hero plates, genuinely distinct
+     macro-cropped secondary detail plates (`overflow: hidden` + `transform: scale(2.2–3.5)` with a
+     distinct `transform-origin`, or pre-cropped detail slices), soft-masked atmospheric hero
+     backdrops with WCAG-safe readability scrims, museum exhibition plaques, and subtle inline SVG
+     painterly textures (`feTurbulence`).
+   - **BAN** repeating the full recognizable painting silhouette across multiple plates via timid
+     `object-position` tweaks alone, raw unmasked busy JPEG backgrounds behind unstyled body text,
+     gilded clip-art frames, illegible script body fonts, and leaking painting/style names into
+     product UI headings.
 4. **Movement-True Physics**:
    - Flat-color schools (Mondrian, Hokusai, Matisse): **ban blur shadows**; use `1.5–2px` solid
      tinted borders or hard-offset woodblock/planar shadows (`3px 3px 0 var(--color-border)`).
@@ -58,9 +62,14 @@ Every `editorial` build MUST implement all 7 dimensions (`app` mode dials back #
 1. **Spatial & Compositional Architecture**: Break flat uniform resume/card lists. Mirror the
    painting's structural tension (asymmetric `7fr / 5fr` hero, diagonal woodblock balance,
    `40%+` *liúbái* reading scroll, Mondrian shared-border hairline grid, or Hopper glass window).
-2. **Art-Directed Artwork Integration**: Use the fetched `./assets/painting.<ext>` deliberately—
-   cropped detail plates (`object-position` framing key brushwork), atmospheric hero backdrops
-   behind readability scrims, gallery specimen plaques (`PLATE 01 · DETAIL`), and hover lens shifts.
+2. **Art-Directed Artwork Integration**: Use `./assets/painting.<ext>` deliberately—a hero plate or
+   atmospheric backdrop behind readability scrims, gallery specimen plaques (`PLATE 01 · DETAIL`),
+   and hover lens shifts. **Anti-repetition / macro-crop rule**: never repeat the full recognizable
+   painting silhouette across multiple plates via timid `object-position` tweaks alone; every
+   secondary detail plate (`PLATE 02`, `PLATE 03`, etc.) MUST show a genuinely distinct magnified
+   detail—via high-magnification CSS zoom (`transform: scale(2.2)` to `scale(3.5)` with a distinct
+   `transform-origin` inside `overflow: hidden`) or pre-cropped detail slices—focusing on brushwork
+   texture, a distant peak, a figure's gesture, or a horizon strip.
 3. **Lighting, Depth & Atmosphere**: Translate the painting's light physics—bokashi sky gradients,
    chiaroscuro corner spotlights, layered mist/mountain depth, and hue-tinted elevation shadows
    (never pure black `rgba(0,0,0,...)`).
@@ -89,13 +98,18 @@ Inspect the workspace and user prompt before asking anything:
 
 ### Route A: Named Painting or Provided Image (Direct Execution — NO 3-Option Board!)
 **HARD RULE**: NEVER generate a 3-painting selection board or force a 3-way choice in Route A!
-1. **Fetch & Inspect**:
-   - If the user named a painting, run:
-     ```bash
-     python3 scripts/fetch_painting.py "<painting name>" --output-dir assets
-     ```
-   - Read the downloaded image (`assets/painting.<ext>`) or user-provided image **visually** (and
-     check `assets/painting-meta.json`).
+1. **Acquire & Visually Verify (Agent-Native — No Fetch Script)**:
+   - Web search, image acquisition, and visual QA belong to your own native tools (web search, page
+     fetch, browser, `curl`/download, and vision/image reading), NOT a brittle hardcoded API script.
+   - **If the user provided a reference image**: skip web search and inspect that image directly.
+   - **If the user named a painting**: search for a high-resolution, watermark-free public-domain
+     image (prefer authoritative open-access museum/archive sources: Wikimedia Commons, The Met,
+     Art Institute of Chicago, Rijksmuseum, National Palace Museum, etc.), download it locally
+     (e.g. `assets/painting.<ext>`), and record basic attribution (title, artist, year, source URL,
+     license).
+   - **Mandatory visual check**: visually inspect the downloaded image to confirm it is the exact
+     painting, crisp (`>= 800px` wide preferred), and free of watermarks or heavy borders before
+     extracting the 7-Dimension Visual Grammar Blueprint.
 2. **7-Dimension Visual Grammar Blueprint**:
    - Read `references/translation-protocol.md` (plus the matching `presets/<name>.md` if it maps
      to one of the 5 presets, and `references/anti-slop-rules.md`).
@@ -115,9 +129,11 @@ Inspect the workspace and user prompt before asking anything:
    preview HTML populated with the user's **real product name and copy**.
 3. **STOP ONCE** and ask the user to pick one slice—or mix axes (e.g., *"Mondrian grid + Morandi
    palette + App mode"*).
-4. Once chosen, fetch the chosen painting via `scripts/fetch_painting.py` (for `editorial` builds),
-   read ONLY the chosen preset file(s) + `references/anti-slop-rules.md`, write tokens first, and
-   build the complete UI. Proceed to Phase 4.
+4. Once chosen, acquire and visually verify the chosen painting locally (`assets/painting.<ext>`)
+   using your own native web search, download, and vision tools (for `editorial` builds, applying
+   the same acceptance criteria as Route A Step 1), read ONLY the chosen preset file(s) +
+   `references/anti-slop-rules.md`, write tokens first, and build the complete UI. Proceed to
+   Phase 4.
 
 ### Phase 4: Automated Audit, Self-Fix & Delivery (DO NOT STOP BEFORE PASSING)
 1. Run both verification scripts against every generated/modified HTML and CSS file:
@@ -134,7 +150,6 @@ Inspect the workspace and user prompt before asking anything:
 
 | File | Exact Phase to Read / Run | Purpose |
 | :--- | :--- | :--- |
-| `scripts/fetch_painting.py` | Route A Step 1 / Route B Step 4 | Fetches verified public-domain painting image (EN/ZH) + metadata |
 | `references/translation-protocol.md` | Route A Step 2 / custom painting | Visual inspection & 7-Dimension Visual Grammar Blueprint protocol |
 | `presets/index.md` | Route B Step 2 | 5-preset lookup matrix + cross-preset mixing rules |
 | `templates/preview-board.html` | Route B Step 2 (Route B ONLY) | Zero-dependency 3-slice interactive preview + mixer |

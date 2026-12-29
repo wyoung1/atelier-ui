@@ -19,7 +19,7 @@ Both failure modes are banned and audited statically by `scripts/audit_slop.py`.
 | Rule ID | Timid Anti-Pattern | Why It Fails Users | Required Fix |
 | :--- | :--- | :--- | :--- |
 | `SLOP-TIMID-DISPLAY` | Small/timid `<h1>` (`< 2.75rem` / `< 44px`, no responsive `clamp()`) with weak typographic contrast against body copy | Feels like a plain Word document or boilerplate resume instead of an art-directed editorial page | Use bold expressive display scale (`clamp(3rem, 7vw, 6.25rem)`) with tight line-height (`0.96–1.12`) and curated serif/Mincho/Songti pairing |
-| `SLOP-TIMID-CRAFT` | Zero visual/artistic craft in `editorial` HTML (no artwork `<img>`, no inline `<svg>` motifs/seals, no `feTurbulence` materiality, and no atmospheric gradient layers) | Swapping 4 CSS color variables on plain horizontal rules does NOT capture a painting's visual language | Integrate the fetched painting via cropped plates (`object-position`) + readability scrim, add subtle inline SVG `feTurbulence` surface grain, and craft 1–2 painting-derived inline `<svg>` motifs |
+| `SLOP-TIMID-CRAFT` | Zero visual/artistic craft in `editorial` HTML (no artwork `<img>`, no inline `<svg>` motifs/seals, no `feTurbulence` materiality, and no atmospheric gradient layers) | Swapping 4 CSS color variables on plain horizontal rules does NOT capture a painting's visual language | Integrate the acquired painting via a hero plate + macro-cropped secondary detail plates (`overflow: hidden` + `scale(2.2–3.5)` / pre-cropped slices) + readability scrim, add subtle inline SVG `feTurbulence` surface grain, and craft 1–2 painting-derived inline `<svg>` motifs |
 | `SLOP-TIMID-MOTION` | Completely static page with zero CSS `transition` / `@keyframes` and zero interactive affordances | Feels lifeless and flat compared to tactile editorial sites | Add scroll-linked reveals (`IntersectionObserver`), hover plate/light shifts, click-to-expand exhibition cards/drawers, and tactile press/copy feedback (respecting `prefers-reduced-motion`) |
 
 ### Concrete Before / After: Upgrading a Timid Color-Swapped Resume -> Art-Directed Editorial Page
@@ -35,9 +35,11 @@ Both failure modes are banned and audited statically by `scripts/audit_slop.py`.
     on the right, backed by a subtle bokashi atmospheric sky gradient and museum exhibition plaque.
   - **Materiality**: Subtle inline SVG `feTurbulence` washi/xuan paper texture (`opacity: 0.045`)
     and custom inline SVG wave-crest / mountain-ridge section dividers.
-  - **Projects & Details**: Asymmetric exhibition layout with a secondary zoomed detail plate
-    (`object-position` focused on Mount Fuji or a mineral peak) and **click-to-expand project
-    drawers** revealing architecture details, plus tactile hover plate shifts and copy-with-toast.
+  - **Projects & Details**: Asymmetric exhibition layout with a secondary macro-cropped detail plate
+    (`overflow: hidden` + `transform: scale(2.6)` focused on Mount Fuji or a mineral peak, or a
+    pre-cropped detail slice—never repeating the full painting silhouette) and **click-to-expand
+    project drawers** revealing architecture details, plus tactile hover plate shifts and
+    copy-with-toast.
   - **Same WCAG AA Discipline**: Every body string still hits `>= 4.5:1`, accent fills stay `<= 5%`,
     and `@media print` collapses gracefully into a clean executive PDF.
 
@@ -61,8 +63,9 @@ Both failure modes are banned and audited statically by `scripts/audit_slop.py`.
 ## 3. Curated Artwork & Materiality Craft (Ban Kitsch, Not Art!)
 
 - **ENCOURAGED (Museum-Grade Craft)**:
-  - Cropped detail plates of the fetched painting (`object-fit: cover; object-position: ...`) inside
-    structured frames with accurate exhibition plaques.
+  - Art-directed hero plates and genuinely distinct macro-cropped secondary detail plates
+    (`overflow: hidden` + `transform: scale(2.2–3.5)` with distinct `transform-origin`, or
+    pre-cropped detail slices) inside structured frames with accurate exhibition plaques.
   - Atmospheric hero backdrops with a **tinted readability scrim** guaranteeing `>= 4.5:1` contrast
     for every overlapping character.
   - Subtle inline SVG `feTurbulence` paper/washi/linen grain (`opacity: 0.03–0.06`, `pointer-events: none`).

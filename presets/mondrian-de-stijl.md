@@ -153,9 +153,9 @@ All tokens sit inside the sRGB gamut and pass WCAG 2.1 AA (APCA guidance: body `
 - **App (`references/app-adaptation.md`)**: Thin gridlines down to `1px` and soften secondary inner table hairlines to `oklch(0.76 0.010 85)` so dense tables remain calm; keep `0px` radius; restrict cadmium red strictly to primary action or danger, using cobalt blue for active navigation state; enforce crisp `2px solid var(--color-accent-blue)` `:focus-visible` outline.
 
 ## Art-Directed Artwork Cropping
-- **Fetch command**: `python3 scripts/fetch_painting.py "红黄蓝" --output-dir assets`
+- **Reference Artwork**: Acquire a high-resolution (`>= 800px` wide preferred), watermark-free public-domain image of *Composition with Red, Yellow, and Blue* (Piet Mondrian, 1930 — e.g. Wikimedia Commons or open museum archive) using your native web/download tools, save locally to `./assets/painting.<ext>`, record attribution, and visually inspect it.
 - **Flush Grid Plate**: Embed `./assets/painting.jpg` flush inside one dedicated asymmetric grid cell (`border-radius: 0; border-left: 2px solid var(--color-border)`) with `object-fit: cover; object-position: 50% 50%;` and a stark typographic index plaque (`FIG. 01 · NEOPLASTIC STUDY`) in a crisp `1px` bottom bar.
-- **Secondary Detail Strip**: Crop tightly onto a charcoal-line intersection (`object-position: 28% 72%`, `height: 120px`) as a graphic architectural band separating major editorial sections.
+- **Secondary Detail Strip**: Never repeat the full recognizable grid composition via timid `object-position` alone. Wrap the image in `overflow: hidden` (`height: 120px`) with high-magnification zoom (`transform: scale(2.8); transform-origin: 28% 72%;`) or use a pre-cropped detail slice to isolate a single charcoal-line intersection and oil-gesso brushwork texture as a graphic architectural band separating major editorial sections.
 
 ## Surface & Materiality SVG
 - **Matte Oil-Gesso Grain**: Apply an ultra-fine inline SVG `feTurbulence` (`baseFrequency="0.90 0.45"`, `numOctaves="2"`, `opacity: 0.032`, `mix-blend-mode: multiply`, `pointer-events: none`) so gesso cells carry subtle canvas tooth without softening Mondrian's razor-sharp lines.

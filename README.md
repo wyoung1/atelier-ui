@@ -7,28 +7,32 @@
 
 **atelier-ui v2** is a zero-dependency Agent Skill (Python 3 stdlib only, zero API keys, zero pip
 or npm installs). Instead of stopping at a timid color palette or slapping raw JPEGs behind text,
-it fetches and visually inspects the real painting, then compiles its **full 7-dimension visual
-language** into WCAG-verified OKLCH tokens and production UI code:
+the agent uses its own native web and vision tools to find, download, and visually inspect the real
+painting, then compiles its **full 7-dimension visual language** into WCAG-verified OKLCH tokens
+and production UI code:
 
-1. **Automatic Public-Domain Painting Fetcher (`scripts/fetch_painting.py`)**: Searches and
-   downloads high-resolution paintings in **English or Chinese** (built-in alias map for classics
-   like 《千里江山图》, 《神奈川冲浪里》, 《戴珍珠耳环的少女》, 《夜鹰》, 《星月夜》 + open
-   fallback across Art Institute of Chicago, Metropolitan Museum of Art, and Wikimedia Commons).
+1. **Agent-Native Painting Acquisition & Visual Verification**: Rather than relying on a brittle
+   hardcoded API script, the agent uses its own web search, page fetch, browser, download, and
+   vision tools to locate a high-resolution, watermark-free public-domain image (preferring open-
+   access museum archives like Wikimedia Commons, The Met, Art Institute of Chicago, Rijksmuseum,
+   and National Palace Museum), save it locally, record attribution, and visually inspect it before
+   writing a single token.
 2. **Smart Two-Route Workflow**:
-   - **Route A (You named a painting or gave an image)**: Fetches the painting, visually inspects
-     it, builds a 7-Dimension Visual Grammar Blueprint, and implements straight away—**no forced
-     3-option picker**.
+   - **Route A (You named a painting or gave an image)**: Acquires and visually inspects the
+     painting directly (or inspects your supplied image), builds a 7-Dimension Visual Grammar
+     Blueprint, and implements straight away—**no forced 3-option picker**.
    - **Route B (Open brief, no painting named)**: Generates a 3-slice interactive preview board
      populated with your real product copy so you can pick or mix in 10 seconds.
-3. **7 Concrete Artistic Dimensions**: Spatial & compositional architecture, art-directed cropped
-   artwork plates with WCAG-safe scrims, lighting/depth/atmosphere, inline SVG `feTurbulence`
-   surface materiality, expressive display typography & editorial details, painting-derived inline
-   SVG motifs, and tactile kinetic micro-interactions.
+3. **7 Concrete Artistic Dimensions**: Spatial & compositional architecture, art-directed hero and
+   macro-cropped secondary artwork plates with WCAG-safe scrims, lighting/depth/atmosphere, inline
+   SVG `feTurbulence` surface materiality, expressive display typography & editorial details,
+   painting-derived inline SVG motifs, and tactile kinetic micro-interactions.
 4. **Dual Intensity (`editorial` vs `app`)**: Full museum-grade artistic expression for portfolios,
    launches, and editorial sites; automatic de-noising and 6-state token rigor for SaaS dashboards,
    dev tools, and mobile apps.
-5. **Upgraded Python Verification Suite**: `audit_contrast.py` (OKLCH/hex/rgb WCAG 2.1 AA) and
-   `audit_slop.py --mode editorial|app` (catches both classic AI slop and timid color-only skinning).
+5. **Deterministic Python Audit Suite**: Only deterministic checks live in `scripts/`—
+   `audit_contrast.py` (OKLCH/hex/rgb WCAG 2.1 AA) and `audit_slop.py --mode editorial|app`
+   (catches both classic AI slop and timid color-only skinning).
 
 ---
 
@@ -43,7 +47,8 @@ language** into WCAG-verified OKLCH tokens and production UI code:
 | **Song Landscape** | Northern Song Landscape (宋代山水 / 《千里江山图》) | Light | Xuan-paper grain, `40%+` *liúbái* negative space, panoramic scroll crop, mountain SVG divider, cinnabar seal | Chinese reading, portfolios, knowledge bases, essays |
 
 Need any other painting (Vermeer, Monet, Van Gogh, Klimt, Rothko, Matisse, Wang Ximeng, Huang
-Gongwang)? Route A fetches the real public-domain image automatically and compiles it via
+Gongwang)? In Route A, the agent finds and downloads the public-domain image with its own native
+web tools, visually verifies it, and compiles it via
 [`references/translation-protocol.md`](references/translation-protocol.md).
 
 ---
@@ -82,30 +87,19 @@ Copy `atelier-ui/` into your agent's skills directory (e.g. `~/.codex/skills/ate
 
 ---
 
-## Running the Scripts Manually
+## Running the Deterministic Audit Scripts Manually
 
-All three scripts use **Python 3 standard library only** (`python3 >= 3.8`, zero pip packages).
+The bundled scripts handle **only deterministic verification** that models cannot reliably compute
+by eye (web search and painting acquisition belong to the agent's own native tools). Both auditors
+use **Python 3 standard library only** (`python3 >= 3.8`, zero pip packages).
 
-### 1. Public-Domain Painting Fetcher (`scripts/fetch_painting.py`)
-Downloads a verified high-resolution image (`>= 600px` wide, valid JPEG/PNG/WebP magic bytes) to
-`<output-dir>/painting.<ext>` and writes `<output-dir>/painting-meta.json`.
-
-```bash
-# English query
-python3 scripts/fetch_painting.py "The Great Wave off Kanagawa" --output-dir assets
-
-# Chinese query (built-in classic alias map + open fallback)
-python3 scripts/fetch_painting.py "千里江山图" --output-dir assets --max-width 2000
-python3 scripts/fetch_painting.py "戴珍珠耳环的少女" --output-dir assets
-```
-
-### 2. WCAG 2.1 Contrast Audit (`scripts/audit_contrast.py`)
+### 1. WCAG 2.1 Contrast Audit (`scripts/audit_contrast.py`)
 ```bash
 python3 scripts/audit_contrast.py path/to/index.html
 python3 scripts/audit_contrast.py --fg "oklch(0.930 0.028 92)" --bg "oklch(0.205 0.022 215)"
 ```
 
-### 3. Anti-Slop & Anti-Timid-Skinning Audit (`scripts/audit_slop.py`)
+### 2. Anti-Slop & Anti-Timid-Skinning Audit (`scripts/audit_slop.py`)
 ```bash
 # Editorial mode (default): checks classic AI slop + timid color-only skinning
 python3 scripts/audit_slop.py --mode editorial path/to/index.html
@@ -136,7 +130,6 @@ atelier-ui/
 ├── templates/
 │   └── preview-board.html             # Route B interactive 3-slice preview + live mixer
 └── scripts/
-    ├── fetch_painting.py              # Public-domain painting fetcher (EN/ZH -> AIC/Met/Wikimedia)
     ├── audit_contrast.py              # OKLCH/hex/rgb WCAG 2.1 contrast ratio auditor
     └── audit_slop.py                  # Static AI-slop + timid-skinning auditor (--mode editorial|app)
 ```

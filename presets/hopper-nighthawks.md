@@ -145,9 +145,9 @@ All tokens sit inside the sRGB gamut and pass WCAG 2.1 AA (APCA guidance: body `
 - **App (`references/app-adaptation.md`)**: Remove decorative `--glow-lamp` from dense table views; downgrade panel headers from `Fraunces` to `IBM Plex Sans` `600`; tighten radius to `4px` and spacing to `12–16px`; enforce `2px solid var(--color-accent)` `:focus-visible` ring with `2px` offset.
 
 ## Art-Directed Artwork Cropping
-- **Fetch command**: `python3 scripts/fetch_painting.py "Nighthawks" --output-dir assets`
+- **Reference Artwork**: Acquire a high-resolution (`>= 800px` wide preferred), watermark-free public-domain image of *Nighthawks* (Edward Hopper, 1942 — e.g. Art Institute of Chicago Open Access or Wikimedia Commons) using your native web/download tools, save locally to `./assets/painting.<ext>`, record attribution, and visually inspect it.
 - **Hero Cinematic Window Plate**: Frame `./assets/painting.jpg` inside an architectural `1px solid var(--color-border)` glass pane (`border-radius: 6px; box-shadow: var(--shadow-focal)`) with `object-fit: cover; object-position: 62% 52%;` capturing the glowing corner diner window and red-dress figure against the midnight street.
-- **Secondary Detail Crop**: Reuse the image at `object-position: 18% 58%` (quiet dark street storefront) behind a subtle `oklch(0.205 0.022 215 / 0.72)` scrim for a moody editorial interlude or footer provenance strip.
+- **Secondary Detail Crop**: Never repeat the full diner silhouette via timid `object-position` tweaks alone. Frame a genuinely distinct magnified detail inside `overflow: hidden` using high-magnification zoom (`transform: scale(2.6); transform-origin: 18% 58%;` isolating the quiet dark storefront panes, or `transform: scale(2.8); transform-origin: 68% 52%;` focusing on the red-dress figure's gesture and coffee urn)—or a pre-cropped detail slice—behind a subtle `oklch(0.205 0.022 215 / 0.72)` scrim for a moody editorial interlude or footer provenance strip.
 - **Readability Scrim**: Whenever placing ivory typography over artwork, use a dark petrol vignette (`linear-gradient(90deg, oklch(0.205 0.022 215 / 0.94) 45%, oklch(0.205 0.022 215 / 0.45) 100%)`).
 
 ## Surface & Materiality SVG

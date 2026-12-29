@@ -1,8 +1,9 @@
 # Presets Index — Quick Lookup, Route Selection & Mixing Rules (v2)
 
-- **Route A (User named a painting)**: Skip the 3-slice board! Run `scripts/fetch_painting.py "<query>"`,
-  visually inspect the image, read `references/translation-protocol.md` (plus the matching preset
-  below if it maps to one of these 5), and build directly.
+- **Route A (User named a painting)**: Skip the 3-slice board! Use your native web search, download,
+  and vision tools to acquire and visually verify the painting (`assets/painting.<ext>`), read
+  `references/translation-protocol.md` (plus the matching preset below if it maps to one of these
+  5), and build directly.
 - **Route B (No painting specified)**: Read this file to pick 3 visibly contrasting slices for
   `templates/preview-board.html`. Do **not** open individual preset files until the user chooses
   or mixes a direction.
@@ -11,7 +12,7 @@
 
 ## 5 Curated Painting Presets (Enriched with 7 Artistic Dimensions)
 
-| Preset File | Painting & Artist (`fetch_painting.py` Query) | Value | Signature Visual Grammar & Craft | Best Product Types |
+| Preset File | Painting & Artist (Search Terms) | Value | Signature Visual Grammar & Craft | Best Product Types |
 | :--- | :--- | :--- | :--- | :--- |
 | `hopper-nighthawks.md` | *Nighthawks* — Edward Hopper (1942) · `"Nighthawks"` / `"夜鹰"` | **Dark** | Midnight petrol rail + warm diner-lamp focal spotlight, glass bevel mullions, cinematic crop plate, slow settle motion | AI tools, dev tools, IDEs, dark portfolios, dark SaaS |
 | `mondrian-de-stijl.md` | *Composition with Red, Yellow, and Blue* — Piet Mondrian (1930) · `"红黄蓝"` | **Light** | `0px` radius, continuous `1–2px` charcoal hairline grid, matte gesso grain, primary accents `<= 5%`, mechanical planar snap | Docs, engineering portfolios, B2B SaaS, API portals |
@@ -40,7 +41,7 @@ Always give the user **genuine structural contrast**, not 3 palettes pasted onto
 - **Dark-only brief (e.g. AI/dev tool)**:
   1. `hopper-nighthawks` (Midnight teal + warm amber lamp)
   2. `mondrian-de-stijl` grid grammar + Hopper dark palette (hybrid architectural dark)
-  3. Custom dark painting via `fetch_painting.py` + `references/translation-protocol.md` (e.g. Vermeer or Caravaggio)
+  3. Custom dark painting acquired via native web search + `references/translation-protocol.md` (e.g. Vermeer or Caravaggio)
 
 ---
 

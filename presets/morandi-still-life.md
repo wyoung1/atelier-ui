@@ -145,9 +145,9 @@ accent button `Lc >= 68`).
 - **App (`references/app-adaptation.md`)**: Swap `Instrument Serif` for `DM Sans` `600` inside toolbars, sidebar headers, and table titles; tighten radii to `6–8px`; strengthen interactive input borders to `oklch(0.64 0.024 68)` so form fields remain immediately clear; enforce `2px solid var(--color-accent)` `:focus-visible`.
 
 ## Art-Directed Artwork Cropping
-- **Fetch command**: `python3 scripts/fetch_painting.py "莫兰迪静物" --output-dir assets`
+- **Reference Artwork**: Acquire a high-resolution (`>= 800px` wide preferred), watermark-free public-domain or open-access museum image of a Giorgio Morandi *Natura Morta* (1950s still life — e.g. Wikimedia Commons or museum archive) using your native web/download tools, save locally to `./assets/painting.<ext>`, record attribution, and visually inspect it.
 - **Quiet Tabletop Hero Plate**: Present `./assets/painting.jpg` inside a matted `--color-surface-alt` tray (`padding: 14px; border-radius: 14px; box-shadow: var(--shadow-float)`) with `object-fit: cover; object-position: 50% 56%;` emphasizing the softly clustered ceramic horizon line and pale studio wall.
-- **Secondary Tonal Detail**: Crop tightly into the chalky vessel silhouettes (`object-position: 45% 65%`) inside an editorial notes sidebar with a muted hairline caption.
+- **Secondary Tonal Detail**: Never repeat the full tabletop silhouette via timid `object-position` alone. Inside an `overflow: hidden` sidebar frame, apply high-magnification zoom (`transform: scale(2.8); transform-origin: 45% 65%;`) or a pre-cropped detail slice isolating chalky brushwork texture and a single vessel rim, paired with a muted hairline caption.
 
 ## Surface & Materiality SVG
 - **Chalk-Plaster & Linen Grain**: Layer a soft inline SVG `feTurbulence` (`baseFrequency="0.72"`, `numOctaves="3"`, `opacity: 0.04`, `mix-blend-mode: multiply`, `pointer-events: none`) to convey dry matte pigment over warm putty surfaces.

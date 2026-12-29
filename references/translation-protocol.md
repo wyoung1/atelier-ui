@@ -3,23 +3,36 @@
 Read this file in **Route A Step 2** (whenever the user names a specific painting or supplies an
 image) or whenever compiling a painting outside the 5 curated presets in `presets/index.md`.
 
-Never treat a painting as a 5-color swatch card. Follow this **fetch -> visually inspect ->
+Never treat a painting as a 5-color swatch card. Follow this **acquire -> visually inspect ->
 decompose across 7 concrete artistic dimensions -> verify** protocol so the finished web UI feels
 unmistakably born from the actual artwork.
 
 ---
 
-## Step 1: Fetch & Visually Inspect the Real Painting
+## Step 1: Acquire & Visually Verify the Real Painting (Agent-Native)
 
-1. Download a verified high-resolution public-domain image and metadata JSON:
-   ```bash
-   python3 scripts/fetch_painting.py "<painting name in EN or ZH>" --output-dir assets
-   ```
-   The script writes `assets/painting.<ext>` and `assets/painting-meta.json` (`title`, `artist`,
-   `date`, `width`, `height`, `aspect_ratio`, `source`, `license`, `attribution`).
-2. **Open and visually inspect `assets/painting.<ext>` directly** before writing a single token.
-   Never design from memory alone—inspect the real pixel composition, edge quality, light falloff,
-   paper/canvas aging, signature stamps, and focal crop regions.
+Web search, image acquisition, and visual verification belong to the **Agent's own native tools**
+(web search, page fetch, browser, `curl`/download, and vision/image reading)—NOT a brittle
+hardcoded API script.
+
+1. **If the user provided a reference image**: skip web search and proceed straight to visual
+   inspection (Step 1.3) using that image directly.
+2. **If the user named a painting (English or Chinese)**:
+   - Search for a **high-resolution, watermark-free public-domain image** of the exact painting,
+     preferring authoritative open-access museum and archive sources (Wikimedia Commons, The Met
+     Open Access, Art Institute of Chicago, Rijksmuseum, National Palace Museum, etc.).
+   - Download the image locally (e.g. `assets/painting.<ext>`).
+   - Record basic attribution metadata (title, artist, year, source URL, license) so exhibition
+     plaques and provenance captions stay accurate.
+3. **Mandatory Visual Verification (Before Writing Any Tokens)**:
+   - Open and **visually inspect `assets/painting.<ext>` directly** using your vision/image-reading
+     capability.
+   - Confirm all acceptance criteria:
+     - It is the **exact requested painting** (not a parody, book cover, or wrong work).
+     - Resolution is **crisp (`>= 800px` wide preferred)**.
+     - Image is **free of watermarks, stock overlays, or heavy museum picture frames/borders**.
+   - Never design from memory alone—observe the real pixel composition, edge quality, light falloff,
+     paper/canvas aging, signature stamps, and distinct focal/detail regions directly from the file.
 
 ---
 
@@ -54,13 +67,24 @@ reduce to 0–1 quiet thumbnail/header crop in `app` mode):
    - **Atmospheric Hero Backdrop**: Full-bleed blurred/toned or soft-masked artwork with a
      **WCAG-safe readability scrim** (`linear-gradient` using tinted `--color-canvas` at `0.86–0.95`
      alpha over the text zone) so every text element still passes `>= 4.5:1`.
-2. **Secondary Cropped Detail Plate**: Later in the page (e.g., Philosophy / Notes or Projects
-   interlude), reuse the **same downloaded image** cropped tightly to a different focal zone via
-   `object-position` + `transform: scale(1.06)` on hover, giving multiple curated visual moments
-   from a single asset with zero extra bandwidth.
-3. **Interactive Detail Lens / Plate Shift**: On hover/focus, gently shift `object-position` or scale
-   (`1.03–1.06`, `500ms var(--ease-atelier)`) and reveal a museum caption strip with accurate
-   provenance from `painting-meta.json`.
+2. **Secondary Macro-Cropped Detail Plates (Anti-Repetition Rule)**:
+   - **NEVER repeat the full recognizable painting silhouette** across multiple plates (`PLATE 02`,
+     `PLATE 03`, etc.) via timid `object-position` tweaks alone—that makes the page look like the
+     same thumbnail pasted twice.
+   - Every secondary detail plate alongside the hero plate MUST show a **genuinely distinct
+     magnified detail** using one of two techniques:
+     1. **High-magnification CSS zoom** inside an `overflow: hidden` frame: `transform: scale(2.2)`
+        to `scale(3.5)` paired with a distinct `transform-origin` (e.g. `transform-origin: 63% 70%`),
+        so only an isolated fragment fills the plate; OR
+     2. **Pre-cropped detail image slices** (e.g. `./assets/painting-detail-02.<ext>`) saved from
+        the high-resolution source.
+   - Focus each secondary plate on a distinct element—brushwork texture, a distant mountain peak, a
+     figure's gesture, an Edo calligraphy cartouche, or a quiet horizon strip—never a second
+     view of the whole composition.
+3. **Interactive Detail Lens / Plate Shift**: On hover/focus, gently nudge the plate's focal view
+   (e.g., increasing scale slightly from `1` to `1.04` on the hero plate, or from `2.6` to `2.75` on
+   a macro detail plate over `500ms var(--ease-atelier)`) and reveal a museum caption strip with the
+   recorded provenance (title, artist, year, archive source).
 
 ### Dimension 3 — Lighting, Depth & Atmosphere
 Translate the painting's light source and tonal depth into CSS layers (banning pure black
