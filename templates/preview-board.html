@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>atelier-ui — Interactive Painting Preview Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shippori+Mincho:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. BOARD CHROME TOKENS (Tinted warm gallery paper — zero #FFF / #000 slop)
+       ========================================================================= */
+    :root {
+      /* audit: --color-ink on --color-canvas */
+      /* audit: --color-ink on --color-surface */
+      /* audit: --color-ink-muted on --color-canvas */
+      /* audit: --color-ink-muted on --color-surface */
+      /* audit: --color-accent-ink on --color-accent */
+      --color-canvas: #EFECE6;
+      --color-canvas: oklch(0.942 0.008 84);
+      --color-surface: #E5E1D9;
+      --color-surface: oklch(0.906 0.010 82);
+      --color-surface-alt: #F6F4EF;
+      --color-surface-alt: oklch(0.966 0.007 86);
+      --color-ink: #1D1B18;
+      --color-ink: oklch(0.220 0.008 80);
+      --color-ink-muted: #534F48;
+      --color-ink-muted: oklch(0.435 0.010 78);
+      --color-border: #C5BFB4;
+      --color-border: oklch(0.798 0.012 80);
+      --color-accent: #8F3A2B;
+      --color-accent: oklch(0.470 0.120 32);
+      --color-accent-ink: #F8F5EF;
+      --color-accent-ink: oklch(0.970 0.008 86);
+      --color-success: #2E6146;
+      --color-success: oklch(0.450 0.072 158);
+      --color-warning: #7F5813;
+      --color-warning: oklch(0.490 0.095 76);
+      --color-danger: #9F3329;
+      --color-danger: oklch(0.480 0.145 29);
+      --color-info: #285970;
+      --color-info: oklch(0.440 0.065 232);
+
+      --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-ui-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* =========================================================================
+       2. FIVE PAINTING PALETTE SCOPES (WCAG AA verified OKLCH + hex fallbacks)
+       ========================================================================= */
+
+    [data-palette="hopper"] {
+      /* audit: --color-ink on --color-canvas */
+      /* audit: --color-ink on --color-surface */
+      /* audit: --color-ink-muted on --color-canvas */
+      /* audit: --color-ink-muted on --color-surface */
+      /* audit: --color-accent-ink on --color-accent */
+      /* audit: --color-success on --color-canvas */
+      /* audit: --color-warning on --color-canvas */
+      /* audit: --color-danger on --color-canvas */
+      /* audit: --color-info on --color-canvas */
+      --color-canvas: #0B1A1D;
+      --color-canvas: oklch(0.205 0.022 215);
+      --color-surface: #132729;
+      --color-surface: oklch(0.255 0.026 205);
+      --color-surface-alt: #1D3434;
+      --color-surface-alt: oklch(0.305 0.028 198);
+      --color-ink: #EEE8D3;
+      --color-ink: oklch(0.930 0.028 92);
+      --color-ink-muted: #9EB2AB;
+      --color-ink-muted: oklch(0.745 0.024 175);
+      --color-border: #324748;
+      --color-border: oklch(0.380 0.026 200);
+      --color-accent: #E4B045;
+      --color-accent: oklch(0.785 0.135 82);
+      --color-accent-ink: #1C1308;
+      --color-accent-ink: oklch(0.195 0.025 70);
+      --color-success: #6EBB8B;
+      --color-success: oklch(0.730 0.105 155);
+      --color-warning: #E2B04E;
+      --color-warning: oklch(0.785 0.128 82);
+      --color-danger: #E3695C;
+      --color-danger: oklch(0.665 0.155 28);
+      --color-info: #6FBAD7;
+      --color-info: oklch(0.750 0.085 225);
+      --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+      --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+      --slice-glow: radial-gradient(460px circle at 84% 12%, oklch(0.785 0.135 82 / 0.13), transparent 64%);
+      --slice-shadow: 0 0 0 1px oklch(0.785 0.135 82 / 0.18), 0 14px 36px -18px oklch(0.785 0.135 82 / 0.16);
+      --slice-input-border: oklch(0.46 0.026 200);
+    }
+
+    [data-palette="mondrian"] {
+      /* audit: --color-ink on --color-canvas */
+      /* audit: --color-ink on --color-surface */
+      /* audit: --color-ink-muted on --color-canvas */
+      /* audit: --color-ink-muted on --color-surface */
+      /* audit: --color-accent-ink on --color-accent */
+      /* audit: --color-accent-ink on --color-accent-blue */
+      /* audit: --color-ink on --color-accent-yellow */
+      /* audit: --color-success on --color-canvas */
+      /* audit: --color-danger on --color-canvas */
+      --color-canvas: #F3F0E9;
+      --color-canvas: oklch(0.955 0.010 88);
+      --color-surface: #E7E2DA;
+      --color-surface: oklch(0.915 0.012 85);
+      --color-surface-alt: #F9F7F1;
+      --color-surface-alt: oklch(0.975 0.008 90);
+      --color-ink: #151411;
+      --color-ink: oklch(0.190 0.006 85);
+      --color-ink-muted: #4F4D48;
+      --color-ink-muted: oklch(0.420 0.008 85);
+      --color-border: #1A1815;
+      --color-border: oklch(0.210 0.006 85);
+      --color-accent: #BA1F1C;
+      --color-accent: oklch(0.510 0.190 28);
+      --color-accent-ink: #F7F5EF;
+      --color-accent-ink: oklch(0.970 0.008 88);
+      --color-accent-blue: #164A93;
+      --color-accent-blue: oklch(0.420 0.132 258);
+      --color-accent-yellow: #EFC634;
+      --color-accent-yellow: oklch(0.840 0.158 92);
+      --color-success: #1F6538;
+      --color-success: oklch(0.450 0.100 152);
+      --color-warning: #845A08;
+      --color-warning: oklch(0.500 0.102 76);
+      --color-danger: #B51F1C;
+      --color-danger: oklch(0.500 0.185 28);
+      --color-info: #164A93;
+      --color-info: oklch(0.420 0.132 258);
+      --font-display: "Space Grotesk", "Helvetica Neue", Helvetica, sans-serif;
+      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      --slice-glow: none;
+      --slice-shadow: none;
+      --slice-input-border: oklch(0.210 0.006 85);
+    }
+
+    [data-palette="morandi"] {
+      /* audit: --color-ink on --color-canvas */
+      /* audit: --color-ink on --color-surface */
+      /* audit: --color-ink-muted on --color-canvas */
+      /* audit: --color-ink-muted on --color-surface */
+      /* audit: --color-accent-ink on --color-accent */
+      /* audit: --color-success on --color-canvas */
+      /* audit: --color-warning on --color-canvas */
+      /* audit: --color-danger on --color-canvas */
+      /* audit: --color-info on --color-canvas */
+      --color-canvas: #F3ECE1;
+      --color-canvas: oklch(0.945 0.016 78);
+      --color-surface: #E8DED1;
+      --color-surface: oklch(0.905 0.020 74);
+      --color-surface-alt: #F9F4EC;
+      --color-surface-alt: oklch(0.968 0.012 80);
+      --color-ink: #342921;
+      --color-ink: oklch(0.290 0.022 58);
+      --color-ink-muted: #675B51;
+      --color-ink-muted: oklch(0.480 0.022 64);
+      --color-border: #C2B7AA;
+      --color-border: oklch(0.785 0.022 72);
+      --color-accent: #8F5037;
+      --color-accent: oklch(0.500 0.092 42);
+      --color-accent-ink: #F8F3EB;
+      --color-accent-ink: oklch(0.965 0.012 78);
+      --color-success: #3D633E;
+      --color-success: oklch(0.460 0.072 145);
+      --color-warning: #7D581E;
+      --color-warning: oklch(0.490 0.088 75);
+      --color-danger: #8E3F36;
+      --color-danger: oklch(0.470 0.110 28);
+      --color-info: #34607D;
+      --color-info: oklch(0.470 0.068 240);
+      --font-display: "Instrument Serif", Georgia, serif;
+      --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+      --slice-glow: none;
+      --slice-shadow: 0 8px 24px -10px oklch(0.34 0.026 62 / 0.11), 0 1px 3px oklch(0.34 0.026 62 / 0.07);
+      --slice-input-border: oklch(0.62 0.024 68);
+    }
+
+    [data-palette="hokusai"] {
+      /* audit: --color-ink on --color-canvas */
+      /* audit: --color-ink on --color-surface */
+      /* audit: --color-ink-muted on --color-canvas */
+      /* audit: --color-ink-muted on --color-surface */
+      /* audit: --color-accent-ink on --color-accent */
+      /* audit: --color-accent-ink on --color-accent-seal */
+      /* audit: --color-success on --color-canvas */
+      /* audit: --color-danger on --color-canvas */
+      --color-canvas: #F5F0E3;
+      --color-canvas: oklch(0.955 0.018 88);
+      --color-surface: #E8E3D3;
+      --color-surface: oklch(0.915 0.022 92);
+      --color-surface-alt: #FAF5EB;
+      --color-surface-alt: oklch(0.972 0.014 88);
+      --color-ink: #05203B;
+      --color-ink: oklch(0.240 0.062 252);
+      --color-ink-muted: #3A5570;
+      --color-ink-muted: oklch(0.440 0.055 248);
+      --color-border: #163454;
+      --color-border: oklch(0.320 0.068 252);
+      --color-accent: #0E457F;
+      --color-accent: oklch(0.390 0.112 254);
+      --color-accent-ink: #F7F3E9;
+      --color-accent-ink: oklch(0.965 0.014 88);
+      --color-accent-seal: #B13824;
+      --color-accent-seal: oklch(0.515 0.160 32);
+      --color-success: #16604A;
+      --color-success: oklch(0.440 0.080 168);
+      --color-warning: #865812;
+      --color-warning: oklch(0.500 0.100 72);
+      --color-danger: #AC3225;
+      --color-danger: oklch(0.500 0.160 30);
+      --color-info: #0E457F;
+      --color-info: oklch(0.390 0.112 254);
+      --font-display: "Shippori Mincho", "Noto Serif SC", Georgia, serif;
+      --font-body: "IBM Plex Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+      --slice-glow: none;
+      --slice-shadow: 3px 3px 0 var(--color-border);
+      --slice-input-border: oklch(0.320 0.068 252);
+    }
+
+    [data-palette="song"] {
+      /* audit: --color-ink on --color-canvas */
+      /* audit: --color-ink on --color-surface */
+      /* audit: --color-ink-muted on --color-canvas */
+      /* audit: --color-ink-muted on --color-surface */
+      /* audit: --color-accent-ink on --color-accent */
+      /* audit: --color-accent-celadon on --color-canvas */
+      /* audit: --color-success on --color-canvas */
+      /* audit: --color-danger on --color-canvas */
+      --color-canvas: #F1F1E8;
+      --color-canvas: oklch(0.955 0.012 102);
+      --color-surface: #E6E6DB;
+      --color-surface: oklch(0.922 0.014 105);
+      --color-surface-alt: #F7F6EF;
+      --color-surface-alt: oklch(0.972 0.009 100);
+      --color-ink: #21221C;
+      --color-ink: oklch(0.250 0.012 115);
+      --color-ink-muted: #5B5C53;
+      --color-ink-muted: oklch(0.470 0.014 110);
+      --color-border: #C2C2B6;
+      --color-border: oklch(0.810 0.016 104);
+      --color-accent: #A3362C;
+      --color-accent: oklch(0.490 0.145 29);
+      --color-accent-ink: #F5F4EC;
+      --color-accent-ink: oklch(0.965 0.010 100);
+      --color-accent-celadon: #356352;
+      --color-accent-celadon: oklch(0.460 0.058 168);
+      --color-success: #2E6146;
+      --color-success: oklch(0.450 0.072 158);
+      --color-warning: #7F5813;
+      --color-warning: oklch(0.490 0.095 76);
+      --color-danger: #9F3329;
+      --color-danger: oklch(0.480 0.145 29);
+      --color-info: #285970;
+      --color-info: oklch(0.440 0.065 232);
+      --font-display: "Noto Serif SC", "Songti SC", Georgia, serif;
+      --font-body: "Noto Sans SC", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+      --slice-glow: none;
+      --slice-shadow: 0 8px 22px -12px oklch(0.25 0.012 115 / 0.10);
+      --slice-input-border: oklch(0.64 0.016 104);
+    }
+
+    /* =========================================================================
+       3. RESET & ACCESSIBLE FOCUS RULES
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--color-canvas);
+      color: var(--color-ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       4. TOP STUDIO CONTROL BAR
+       ========================================================================= */
+    .board-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--color-surface-alt);
+      border-bottom: 1px solid var(--color-border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+    }
+
+    .board-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .board-brand strong {
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .board-brand span {
+      font-family: var(--font-ui-mono);
+      font-size: 12px;
+      color: var(--color-ink-muted);
+    }
+
+    .board-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--color-ink-muted);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .ctrl-btn:hover {
+      color: var(--color-ink);
+    }
+
+    .ctrl-btn[aria-pressed="true"],
+    .ctrl-btn[aria-selected="true"] {
+      background: var(--color-surface-alt);
+      color: var(--color-ink);
+      box-shadow: 0 1px 2px oklch(0.22 0.008 80 / 0.10);
+    }
+
+    .mix-bar {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+      font-size: 12.5px;
+    }
+
+    .mix-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--color-ink-muted);
+      font-weight: 500;
+    }
+
+    .mix-bar select {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--color-ink);
+      background: var(--color-surface-alt);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .copy-mix-btn {
+      margin-left: auto;
+      appearance: none;
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      border: 1px solid var(--color-accent);
+      border-radius: 4px;
+      padding: 5px 12px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .copy-mix-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .mix-readout {
+      font-family: var(--font-ui-mono);
+      font-size: 12px;
+      color: var(--color-ink);
+      background: var(--color-surface-alt);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      padding: 4px 8px;
+    }
+
+    /* =========================================================================
+       5. STAGE GRID (Compare 3 vs Single Focused / Mix Slice)
+       ========================================================================= */
+    .board-stage {
+      padding: 20px;
+      max-width: 1620px;
+      margin: 0 auto;
+    }
+
+    .slice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .slice-grid[data-view="focus"] {
+      grid-template-columns: minmax(0, 960px);
+      justify-content: center;
+    }
+
+    .slice-wrapper[hidden] {
+      display: none;
+    }
+
+    /* Provenance card sits OUTSIDE the product UI so style names never leak into product copy */
+    .provenance-card {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--color-surface-alt);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--color-ink-muted);
+    }
+
+    .provenance-card strong {
+      color: var(--color-ink);
+      font-weight: 600;
+    }
+
+    .pick-slice-btn {
+      appearance: none;
+      background: var(--color-surface);
+      color: var(--color-ink);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pick-slice-btn:hover {
+      background: var(--color-canvas);
+    }
+
+    /* =========================================================================
+       6. SHARED PRODUCT SLICE SHELL + LAYOUT GRAMMARS (data-layout)
+       ========================================================================= */
+    .ui-slice {
+      background: var(--color-canvas);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      border: 1px solid var(--color-border);
+      overflow: hidden;
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    /* Layout physics per painting movement */
+    .ui-slice[data-layout="hopper"] {
+      border-radius: 8px;
+      box-shadow: var(--slice-shadow);
+    }
+
+    .ui-slice[data-layout="mondrian"] {
+      border-radius: 0;
+      border-width: 2px;
+      box-shadow: none;
+    }
+
+    .ui-slice[data-layout="morandi"] {
+      border-radius: 14px;
+      box-shadow: var(--slice-shadow);
+    }
+
+    .ui-slice[data-layout="hokusai"] {
+      border-radius: 4px;
+      border-width: 2px;
+      box-shadow: 3px 3px 0 var(--color-border);
+    }
+
+    .ui-slice[data-layout="song"] {
+      border-radius: 4px;
+      box-shadow: var(--slice-shadow);
+    }
+
+    /* Inner shell composition */
+    .slice-shell {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .ui-slice[data-layout="hopper"] .slice-shell {
+      grid-template-columns: 136px 1fr;
+    }
+
+    @media (max-width: 540px) {
+      .ui-slice[data-layout="hopper"] .slice-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Hopper dark rail */
+    .slice-rail {
+      display: none;
+      background: var(--color-canvas);
+      border-right: 1px solid var(--color-border);
+      padding: 16px 12px;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ui-slice[data-layout="hopper"] .slice-rail {
+      display: flex;
+    }
+
+    .rail-brand {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rail-link {
+      color: var(--color-ink-muted);
+      text-decoration: none;
+      font-size: 12.5px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      border-left: 2px solid transparent;
+    }
+
+    .rail-link.is-active {
+      background: var(--color-surface);
+      color: var(--color-ink);
+      border-left-color: var(--color-accent);
+      font-weight: 500;
+    }
+
+    .rail-link:hover {
+      color: var(--color-ink);
+    }
+
+    /* Main pane */
+    .slice-main {
+      background: var(--color-canvas);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ui-slice[data-layout="hopper"] .slice-main {
+      background-color: var(--color-surface);
+      background-image: var(--slice-glow);
+    }
+
+    .ui-slice[data-layout="mondrian"] .slice-main {
+      padding: 0;
+      gap: 0;
+    }
+
+    .ui-slice[data-layout="song"] .slice-main {
+      padding: 26px 28px 24px 36px;
+      gap: 22px;
+    }
+
+    /* Top Nav (shown when not Hopper left-rail) */
+    .slice-topnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .ui-slice[data-layout="hopper"] .slice-topnav {
+      padding-bottom: 10px;
+    }
+
+    .ui-slice[data-layout="mondrian"] .slice-topnav {
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--color-border);
+      background: var(--color-surface-alt);
+    }
+
+    .slice-brand {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--color-ink);
+    }
+
+    .ui-slice[data-layout="hopper"] .slice-brand {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-ink-muted);
+    }
+
+    .slice-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12.5px;
+    }
+
+    .slice-nav-links a {
+      color: var(--color-ink-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .slice-nav-links a.is-active {
+      color: var(--color-ink);
+      text-decoration: underline;
+      text-decoration-color: var(--color-accent);
+      text-underline-offset: 4px;
+      text-decoration-thickness: 2px;
+    }
+
+    /* Hero section — NEVER centered slop! Always asymmetric/left-aligned */
+    .slice-hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .ui-slice[data-layout="mondrian"] .slice-hero {
+      grid-template-columns: 1.55fr 1fr;
+      gap: 0;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .hero-copy-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ui-slice[data-layout="mondrian"] .hero-copy-block {
+      padding: 18px 16px;
+      border-right: 2px solid var(--color-border);
+      background: var(--color-canvas);
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kicker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      display: inline-block;
+    }
+
+    .ui-slice[data-layout="mondrian"] .kicker-dot,
+    .ui-slice[data-layout="hokusai"] .kicker-dot {
+      border-radius: 0;
+    }
+
+    .slice-headline {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 26px;
+      line-height: 1.16;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
+    }
+
+    .ui-slice[data-palette="morandi"] .slice-headline {
+      font-weight: 400;
+      font-size: 30px;
+      line-height: 1.08;
+    }
+
+    .slice-subcopy {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--color-ink-muted);
+      max-width: 52ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      border: 1.5px solid var(--color-accent);
+      padding: 8px 14px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: transform 110ms ease, box-shadow 110ms ease, filter 120ms ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .ui-slice[data-layout="mondrian"] .btn-primary {
+      border-radius: 0;
+      border-color: var(--color-border);
+      box-shadow: 2px 2px 0 var(--color-border);
+    }
+
+    .ui-slice[data-layout="mondrian"] .btn-primary:active,
+    .ui-slice[data-layout="hokusai"] .btn-primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--color-border);
+    }
+
+    .ui-slice[data-layout="hokusai"] .btn-primary {
+      border-radius: 2px;
+      border-color: var(--color-border);
+      box-shadow: 2px 2px 0 var(--color-border);
+    }
+
+    .ui-slice[data-layout="song"] .btn-primary {
+      border-radius: 2px;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      background: transparent;
+      color: var(--color-ink);
+      border: 1px solid var(--color-border);
+      padding: 8px 12px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .ui-slice[data-layout="mondrian"] .btn-secondary {
+      border-radius: 0;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Mondrian right hero metric cell / Secondary panel for others */
+    .hero-aside {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--color-border);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .ui-slice[data-layout="mondrian"] .hero-aside {
+      grid-template-columns: 1fr;
+      border: 0;
+      border-radius: 0;
+      background: var(--color-border);
+    }
+
+    .ui-slice[data-layout="morandi"] .hero-aside {
+      border-radius: 10px;
+      background: transparent;
+      gap: 8px;
+      border: 0;
+    }
+
+    .ui-slice[data-layout="song"] .hero-aside {
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+      border-radius: 0;
+      gap: 16px;
+    }
+
+    .metric-cell {
+      background: var(--color-surface-alt);
+      padding: 10px 12px;
+    }
+
+    .ui-slice[data-layout="hopper"] .metric-cell {
+      background: var(--color-canvas);
+    }
+
+    .ui-slice[data-layout="morandi"] .metric-cell {
+      background: var(--color-surface);
+      border-radius: 8px;
+    }
+
+    .ui-slice[data-layout="song"] .metric-cell {
+      background: transparent;
+      padding: 10px 0;
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-ink-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--color-ink);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Items list — Ruled ledger / Shelf / Woodblock plates (NEVER 3 rounded icon cards) */
+    .slice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .ui-slice[data-layout="mondrian"] .slice-list {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      border-top: 0;
+      border-bottom: 2px solid var(--color-border);
+      background: var(--color-border);
+      gap: 2px;
+    }
+
+    .ui-slice[data-layout="morandi"] .slice-list {
+      border-top: 0;
+      background: var(--color-surface);
+      padding: 10px;
+      border-radius: 12px;
+      gap: 8px;
+    }
+
+    .ui-slice[data-layout="hokusai"] .slice-list {
+      border-top: 0;
+      gap: 10px;
+    }
+
+    .list-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: start;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .ui-slice[data-layout="mondrian"] .list-item {
+      background: var(--color-canvas);
+      padding: 12px 14px;
+      border-bottom: 0;
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .ui-slice[data-layout="mondrian"] .list-item:first-child {
+      grid-row: span 2;
+      background: var(--color-surface);
+    }
+
+    .ui-slice[data-layout="morandi"] .list-item {
+      background: var(--color-surface-alt);
+      border-bottom: 0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 2px oklch(0.34 0.026 62 / 0.06);
+    }
+
+    .ui-slice[data-layout="hokusai"] .list-item {
+      background: var(--color-surface-alt);
+      border: 1.5px solid var(--color-border);
+      border-radius: 2px;
+      padding: 10px 12px;
+      box-shadow: 2px 2px 0 var(--color-border);
+    }
+
+    .item-idx {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--color-ink-muted);
+      font-variant-numeric: tabular-nums;
+      padding-top: 1px;
+    }
+
+    .item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--color-ink);
+      margin: 0;
+    }
+
+    .item-desc {
+      font-size: 12.5px;
+      color: var(--color-ink-muted);
+      margin: 2px 0 0;
+    }
+
+    .status-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+
+    .status-tag.is-success { color: var(--color-success); }
+    .status-tag.is-info { color: var(--color-info); }
+    .status-tag.is-warning { color: var(--color-warning); }
+
+    /* Interactive Input & States */
+    .slice-form {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ui-slice[data-layout="mondrian"] .slice-form {
+      padding: 14px 16px;
+      background: var(--color-surface-alt);
+    }
+
+    .slice-form label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .slice-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      background: var(--color-surface-alt);
+      color: var(--color-ink);
+      border: 1.5px solid var(--slice-input-border);
+      border-radius: 4px;
+      font-family: var(--font-body);
+      font-size: 13px;
+    }
+
+    .ui-slice[data-layout="hopper"] .slice-input {
+      background: var(--color-canvas);
+    }
+
+    .ui-slice[data-layout="mondrian"] .slice-input {
+      border-radius: 0;
+    }
+
+    .slice-input::placeholder {
+      color: var(--color-ink-muted);
+    }
+
+    .slice-input[aria-invalid="true"] {
+      border-color: var(--color-danger);
+    }
+
+    .form-hint {
+      font-size: 11.5px;
+      color: var(--color-ink-muted);
+      min-height: 16px;
+    }
+
+    .form-hint.is-error {
+      color: var(--color-danger);
+      font-weight: 500;
+    }
+
+    .form-hint.is-ok {
+      color: var(--color-success);
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       7. APP INTENSITY OVERRIDES (De-noising, compact scale, crisp borders)
+       ========================================================================= */
+    [data-intensity="app"] .ui-slice {
+      box-shadow: none;
+    }
+
+    [data-intensity="app"] .ui-slice[data-layout="hopper"] .slice-main {
+      background-image: none;
+    }
+
+    [data-intensity="app"] .ui-slice[data-layout="mondrian"],
+    [data-intensity="app"] .ui-slice[data-layout="hokusai"] {
+      border-width: 1px;
+    }
+
+    [data-intensity="app"] .ui-slice[data-layout="hokusai"] .list-item {
+      box-shadow: none;
+      border-width: 1px;
+    }
+
+    [data-intensity="app"] .slice-main {
+      padding: 14px;
+      gap: 12px;
+    }
+
+    [data-intensity="app"] .ui-slice[data-layout="mondrian"] .slice-main {
+      padding: 0;
+      gap: 0;
+    }
+
+    [data-intensity="app"] .slice-headline {
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+    }
+
+    [data-intensity="app"] .slice-subcopy {
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    [data-intensity="app"] .list-item {
+      padding: 8px 10px;
+    }
+
+    [data-intensity="app"] .metric-val {
+      font-size: 15px;
+    }
+
+    [data-intensity="app"] .btn-primary,
+    [data-intensity="app"] .btn-secondary {
+      padding: 6px 11px;
+      font-size: 12.5px;
+    }
+
+    [data-intensity="app"] .slice-input {
+      padding: 6px 9px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body data-intensity="editorial">
+  <header class="board-header">
+    <div class="board-brand">
+      <strong>atelier-ui Preview Board</strong>
+      <span id="product-tag">Product: Atelier Notes</span>
+    </div>
+
+    <div class="board-controls">
+      <div class="control-group" role="tablist" aria-label="View mode">
+        <button class="ctrl-btn" id="view-compare" role="tab" aria-selected="true" data-view="compare">Compare 3</button>
+        <button class="ctrl-btn" id="view-focus" role="tab" aria-selected="false" data-view="focus">Focus / Mix Studio</button>
+      </div>
+
+      <div class="control-group" role="group" aria-label="Design intensity">
+        <button class="ctrl-btn" id="int-editorial" aria-pressed="true" data-set-intensity="editorial">Editorial</button>
+        <button class="ctrl-btn" id="int-app" aria-pressed="false" data-set-intensity="app">App (SaaS)</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="mix-bar" aria-label="Live preset mixer">
+    <label>
+      Layout:
+      <select id="mix-layout">
+        <option value="hopper">Hopper — Dark Rail + Focal Pane</option>
+        <option value="mondrian" selected>Mondrian — 0px Hairline Grid</option>
+        <option value="morandi">Morandi — Calm Tonal Shelf</option>
+        <option value="hokusai">Hokusai — Woodblock Plates</option>
+        <option value="song">Song — 40% Liúbái Ruled Scroll</option>
+      </select>
+    </label>
+
+    <label>
+      Palette:
+      <select id="mix-palette">
+        <option value="hopper">Hopper (Dark Petrol + Amber)</option>
+        <option value="mondrian">Mondrian (Warm Gesso + Primary Red)</option>
+        <option value="morandi" selected>Morandi (Chalk Linen + Terracotta)</option>
+        <option value="hokusai">Hokusai (Washi + Prussian Blue)</option>
+        <option value="song">Song (Xuan Paper + Cinnabar)</option>
+      </select>
+    </label>
+
+    <span class="mix-readout" id="mix-summary">Mondrian grid + Morandi palette + Editorial intensity</span>
+    <button type="button" class="copy-mix-btn" id="copy-mix-btn">Copy Selection</button>
+  </section>
+
+  <main class="board-stage">
+    <div class="slice-grid" id="slice-grid" data-view="compare">
+      <!-- Slices are rendered from PRODUCT_COPY below so agents can swap product copy in one place -->
+    </div>
+  </main>
+
+  <script>
+    /* =========================================================================
+       AGENT COPY HOOK — Replace PRODUCT_COPY in Phase 2 with the user's real product
+       ========================================================================= */
+    const PRODUCT_COPY = {
+      name: "Atelier Notes",
+      kicker: "Quiet research workspace",
+      nav: ["Library", "Drafts", "Archive"],
+      headline: "Keep field research legible long after the sprint ends.",
+      subcopy: "Capture citations, link architecture decisions, and publish clean briefs without buried folders or noisy toolbars.",
+      primaryCta: "Create Note",
+      secondaryCta: "Import Markdown",
+      metrics: [
+        { label: "Active Briefs", value: "28" },
+        { label: "Cited Sources", value: "142" }
+      ],
+      items: [
+        { idx: "01", title: "OKLCH Token Architecture", desc: "Perceptual lightness steps for light & dark themes.", status: "Synced", tone: "is-success" },
+        { idx: "02", title: "Q3 Latency Postmortem", desc: "Annotated traces with 9 linked engineering decisions.", status: "Review", tone: "is-info" },
+        { idx: "03", title: "Release Notes v2.4", desc: "Pending final copy check before Tuesday deploy.", status: "Draft", tone: "is-warning" }
+      ],
+      inputLabel: "Quick capture (press Save to test validation)",
+      inputPlaceholder: "Type a note title or leave blank to test error state...",
+      submitLabel: "Save"
+    };
+
+    const PRESET_META = {
+      hopper: {
+        title: "Edward Hopper — Nighthawks (1942)",
+        grammar: "Dark petrol rail + single warm lamp focal plane; soft glow, no #000."
+      },
+      mondrian: {
+        title: "Piet Mondrian — Composition with Red, Yellow, and Blue (1930)",
+        grammar: "0px radius, asymmetric hairline grid, zero blur shadows, <=5% primary red."
+      },
+      morandi: {
+        title: "Giorgio Morandi — Natura Morta (1950s)",
+        grammar: "Chalk-linen tonal shelves, dusty terracotta CTA, warm-umber diffuse shadows."
+      },
+      hokusai: {
+        title: "Katsushika Hokusai — The Great Wave off Kanagawa (c. 1831)",
+        grammar: "Aged washi paper, Prussian blue keyblocks, 2px borders + hard offset shadow."
+      },
+      song: {
+        title: "Northern Song Landscape — Ink-Wash Aesthetics (宋代山水)",
+        grammar: "Xuan-paper warmth, 40%+ liúbái negative space, hairline rules, cinnabar seal."
+      }
+    };
+
+    const DEFAULT_TRIO = [
+      { id: "slice-1", layout: "hopper", palette: "hopper" },
+      { id: "slice-2", layout: "mondrian", palette: "mondrian" },
+      { id: "slice-3", layout: "morandi", palette: "morandi" }
+    ];
+
+    const state = {
+      view: "compare",
+      intensity: "editorial",
+      mixLayout: "mondrian",
+      mixPalette: "morandi"
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildSliceHtml(cfg, isMix) {
+      const pMeta = PRESET_META[cfg.palette];
+      const lMeta = PRESET_META[cfg.layout];
+      const provenance = cfg.layout === cfg.palette
+        ? `<strong>Inspired by ${escapeHtml(pMeta.title)}</strong> — ${escapeHtml(pMeta.grammar)}`
+        : `<strong>Mix:</strong> ${escapeHtml(cfg.layout)} layout (${escapeHtml(lMeta.title)}) + ${escapeHtml(cfg.palette)} palette (${escapeHtml(pMeta.title)})`;
+
+      const navLinks = PRODUCT_COPY.nav.map((label, i) =>
+        `<a href="#${cfg.id}-${i}" class="${i === 0 ? "is-active" : ""}" onclick="return false;">${escapeHtml(label)}</a>`
+      ).join("");
+
+      const railLinks = PRODUCT_COPY.nav.map((label, i) =>
+        `<a href="#${cfg.id}-r-${i}" class="rail-link ${i === 0 ? "is-active" : ""}" onclick="return false;">${escapeHtml(label)}</a>`
+      ).join("");
+
+      const metricsHtml = PRODUCT_COPY.metrics.map(m =>
+        `<div class="metric-cell"><div class="metric-label">${escapeHtml(m.label)}</div><div class="metric-val">${escapeHtml(m.value)}</div></div>`
+      ).join("");
+
+      const itemsHtml = PRODUCT_COPY.items.map(it => `
+        <article class="list-item">
+          <span class="item-idx">${escapeHtml(it.idx)}</span>
+          <div>
+            <h3 class="item-title">${escapeHtml(it.title)}</h3>
+            <p class="item-desc">${escapeHtml(it.desc)}</p>
+          </div>
+          <span class="status-tag ${it.tone}">${escapeHtml(it.status)}</span>
+        </article>
+      `).join("");
+
+      const inputId = `${cfg.id}-input`;
+      return `
+        <section class="slice-wrapper" data-slice-id="${cfg.id}" ${isMix ? 'data-is-mix="true"' : ""}>
+          <div class="ui-slice" data-layout="${cfg.layout}" data-palette="${cfg.palette}">
+            <div class="slice-shell">
+              <aside class="slice-rail" aria-label="Workspace navigation">
+                <div class="rail-brand">${escapeHtml(PRODUCT_COPY.name)}</div>
+                <nav class="rail-nav">${railLinks}</nav>
+              </aside>
+              <div class="slice-main">
+                <div class="slice-topnav">
+                  <div class="slice-brand">${escapeHtml(PRODUCT_COPY.name)}</div>
+                  <nav class="slice-nav-links" aria-label="Primary">${navLinks}</nav>
+                </div>
+
+                <div class="slice-hero">
+                  <div class="hero-copy-block">
+                    <span class="hero-kicker"><span class="kicker-dot" aria-hidden="true"></span>${escapeHtml(PRODUCT_COPY.kicker)}</span>
+                    <h2 class="slice-headline">${escapeHtml(PRODUCT_COPY.headline)}</h2>
+                    <p class="slice-subcopy">${escapeHtml(PRODUCT_COPY.subcopy)}</p>
+                    <div class="hero-actions">
+                      <button type="button" class="btn-primary" data-demo-action="cta">${escapeHtml(PRODUCT_COPY.primaryCta)}</button>
+                      <button type="button" class="btn-secondary">${escapeHtml(PRODUCT_COPY.secondaryCta)}</button>
+                    </div>
+                  </div>
+                  <div class="hero-aside" aria-label="Workspace summary">${metricsHtml}</div>
+                </div>
+
+                <div class="slice-list">${itemsHtml}</div>
+
+                <form class="slice-form" data-demo-form novalidate>
+                  <label for="${inputId}">${escapeHtml(PRODUCT_COPY.inputLabel)}</label>
+                  <div class="form-row">
+                    <input id="${inputId}" class="slice-input" type="text" placeholder="${escapeHtml(PRODUCT_COPY.inputPlaceholder)}" />
+                    <button type="submit" class="btn-secondary">${escapeHtml(PRODUCT_COPY.submitLabel)}</button>
+                  </div>
+                  <div class="form-hint" aria-live="polite"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="provenance-card">
+            <span>${provenance}</span>
+            <button type="button" class="pick-slice-btn" data-pick-layout="${cfg.layout}" data-pick-palette="${cfg.palette}">
+              Use this in Mix
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function updateSummary() {
+      const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+      const label = state.mixLayout === state.mixPalette
+        ? `${cap(state.mixPalette)} preset + ${cap(state.intensity)} intensity`
+        : `${cap(state.mixLayout)} grid + ${cap(state.mixPalette)} palette + ${cap(state.intensity)} intensity`;
+      document.getElementById("mix-summary").textContent = label;
+    }
+
+    function bindSliceInteractions(container) {
+      container.querySelectorAll("form[data-demo-form]").forEach(form => {
+        form.addEventListener("submit", e => {
+          e.preventDefault();
+          const input = form.querySelector(".slice-input");
+          const hint = form.querySelector(".form-hint");
+          const val = input.value.trim();
+          if (!val) {
+            input.setAttribute("aria-invalid", "true");
+            hint.className = "form-hint is-error";
+            hint.textContent = "Please enter a note title before saving.";
+          } else {
+            input.removeAttribute("aria-invalid");
+            hint.className = "form-hint is-ok";
+            hint.textContent = `Saved "${val}" to ${PRODUCT_COPY.name}.`;
+            input.value = "";
+          }
+        });
+      });
+
+      container.querySelectorAll(".pick-slice-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.mixLayout = btn.dataset.pickLayout;
+          state.mixPalette = btn.dataset.pickPalette;
+          document.getElementById("mix-layout").value = state.mixLayout;
+          document.getElementById("mix-palette").value = state.mixPalette;
+          setView("focus");
+        });
+      });
+    }
+
+    function render() {
+      document.getElementById("product-tag").textContent = `Product: ${PRODUCT_COPY.name}`;
+      document.body.setAttribute("data-intensity", state.intensity);
+
+      const grid = document.getElementById("slice-grid");
+      grid.setAttribute("data-view", state.view);
+
+      if (state.view === "compare") {
+        grid.innerHTML = DEFAULT_TRIO.map(c => buildSliceHtml(c, false)).join("");
+      } else {
+        grid.innerHTML = buildSliceHtml({
+          id: "slice-mix",
+          layout: state.mixLayout,
+          palette: state.mixPalette
+        }, true);
+      }
+
+      bindSliceInteractions(grid);
+      updateSummary();
+    }
+
+    function setView(view) {
+      state.view = view;
+      document.getElementById("view-compare").setAttribute("aria-selected", String(view === "compare"));
+      document.getElementById("view-focus").setAttribute("aria-selected", String(view === "focus"));
+      render();
+    }
+
+    function setIntensity(intensity) {
+      state.intensity = intensity;
+      document.getElementById("int-editorial").setAttribute("aria-pressed", String(intensity === "editorial"));
+      document.getElementById("int-app").setAttribute("aria-pressed", String(intensity === "app"));
+      document.body.setAttribute("data-intensity", intensity);
+      updateSummary();
+    }
+
+    document.getElementById("view-compare").addEventListener("click", () => setView("compare"));
+    document.getElementById("view-focus").addEventListener("click", () => setView("focus"));
+    document.getElementById("int-editorial").addEventListener("click", () => setIntensity("editorial"));
+    document.getElementById("int-app").addEventListener("click", () => setIntensity("app"));
+
+    document.getElementById("mix-layout").addEventListener("change", e => {
+      state.mixLayout = e.target.value;
+      setView("focus");
+    });
+
+    document.getElementById("mix-palette").addEventListener("change", e => {
+      state.mixPalette = e.target.value;
+      setView("focus");
+    });
+
+    document.getElementById("copy-mix-btn").addEventListener("click", () => {
+      const btn = document.getElementById("copy-mix-btn");
+      const text = document.getElementById("mix-summary").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const prev = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+
+    render();
+  </script>
+</body>
+</html>
