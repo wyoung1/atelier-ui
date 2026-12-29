@@ -144,10 +144,28 @@ All tokens sit inside the sRGB gamut and pass WCAG 2.1 AA (APCA guidance: body `
 - **Editorial**: Allow `--glow-lamp` on the hero pane, `clamp(2.25rem, 4.5vw, 3.5rem)` `Fraunces` headlines, generous `64–96px` vertical section breaks.
 - **App (`references/app-adaptation.md`)**: Remove decorative `--glow-lamp` from dense table views; downgrade panel headers from `Fraunces` to `IBM Plex Sans` `600`; tighten radius to `4px` and spacing to `12–16px`; enforce `2px solid var(--color-accent)` `:focus-visible` ring with `2px` offset.
 
+## Art-Directed Artwork Cropping
+- **Fetch command**: `python3 scripts/fetch_painting.py "Nighthawks" --output-dir assets`
+- **Hero Cinematic Window Plate**: Frame `./assets/painting.jpg` inside an architectural `1px solid var(--color-border)` glass pane (`border-radius: 6px; box-shadow: var(--shadow-focal)`) with `object-fit: cover; object-position: 62% 52%;` capturing the glowing corner diner window and red-dress figure against the midnight street.
+- **Secondary Detail Crop**: Reuse the image at `object-position: 18% 58%` (quiet dark street storefront) behind a subtle `oklch(0.205 0.022 215 / 0.72)` scrim for a moody editorial interlude or footer provenance strip.
+- **Readability Scrim**: Whenever placing ivory typography over artwork, use a dark petrol vignette (`linear-gradient(90deg, oklch(0.205 0.022 215 / 0.94) 45%, oklch(0.205 0.022 215 / 0.45) 100%)`).
+
+## Surface & Materiality SVG
+- **Oil-on-Canvas & Night Film Grain**: Overlay a subtle inline SVG `feTurbulence` (`baseFrequency="0.82"`, `numOctaves="2"`, `opacity: 0.035`, `mix-blend-mode: soft-light`, `pointer-events: none`) to give dark petrol planes cinematic depth instead of flat digital dark gray.
+- **Diner Glass Bevel**: Pair `inset 0 1px 0 oklch(0.930 0.028 92 / 0.08)` with a single `--glow-lamp` corner wash.
+
+## Signature SVG Motifs
+1. **Curved Corner Mullion Mark**: Crisp `viewBox="0 0 64 24"` inline `<svg>` tracing the iconic bent diner window corner + slim horizontal transom line in `--color-border` with a single glowing amber node (`--color-accent`).
+2. **Fluorescent Lamp Indicator**: Minimal horizontal pill-bar rule (`width="36" height="3"`) lighting active navigation sections.
+
+## Kinetic Choreography
+- **Slow Cinematic Reveal**: `IntersectionObserver` fades and glides focal panes (`translateY(14px) -> 0`, `620ms var(--ease-atelier)`), echoing quiet late-night stillness.
+- **Spotlight Hover & Expandable Windows**: Hovering a project pane softly shifts its warm amber corner glow and raises border contrast (`240ms`); clicking expands a terminal/architecture drawer with crisp `1px` mullions.
+
 ## Do / Don't
-- **Do** keep the cool-dark canvas (`h ≈ 215`) dominant so the warm amber (`h ≈ 82`) feels like an unmistakable pool of light.
+- **Do** keep the cool-dark canvas (`h ≈ 215`) dominant so the warm amber (`h ≈ 82`) and lit artwork plate feel like an unmistakable pool of light.
 - **Do** pair warm ivory ink (`#EEE8D3`) with cool muted sage (`#9EB2AB`) to mirror the warm interior vs. cool street contrast.
-- **Don't** tint the entire page amber or put warm glows behind every card—one focal pool per viewport.
+- **Don't** tint the entire page amber, put warm glows behind every card, or drop raw unmasked bright images over dark body text.
 - **Don't** use pure `#000000` backgrounds, pure `#FFFFFF` glare text, or neon purple/cyan cyberpunk gradients.
 
 ## Provenance Card Text

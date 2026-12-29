@@ -147,10 +147,26 @@ All tokens sit inside the sRGB gamut and pass WCAG 2.1 AA (APCA guidance: body `
 - **Editorial**: Preserve `40%+` open canvas margins, Songti/Noto Serif display titles, generous `72–96px` section breaks, optional vertical-tag metadata accent (sparingly, never forcing vertical body text).
 - **App (`references/app-adaptation.md`)**: Compress outer margins to `24–32px` while keeping open reading whitespace inside notes/documents; use `Noto Sans SC` / `Source Sans 3` `500–600` for navigation and toolbar controls; use `--color-surface` for the collapsible sidebar and `--color-surface-alt` with a clearer border (`oklch(0.68 0.016 104)`) for inputs; enforce `2px solid var(--color-accent)` `:focus-visible`.
 
+## Art-Directed Artwork Cropping
+- **Fetch command**: `python3 scripts/fetch_painting.py "千里江山图" --output-dir assets` (or `"溪山行旅图"` for monochrome Northern Song ink-wash)
+- **Panoramic Scroll Band**: Handscroll paintings have wide aspect ratios (`3:1` to `5:1`). Showcase `./assets/painting.jpg` as a matted horizontal scroll plate (`aspect-ratio: 16 / 5` or `21 / 6`, `border: 1px solid var(--color-border)`, `padding: 10px`, `background: var(--color-surface-alt)`) with `object-fit: cover; object-position: 18% 45%;` framing the towering mineral peak and misty river valley, paired with a museum colophon plaque (`SCROLL DETAIL · MINERAL ON SILK`).
+- **Hero Atmospheric Mist Crop**: Optionally bleed a subtle upper-right landscape detail behind a generous xuan-paper fade mask (`mask-image: linear-gradient(to left, black 35%, transparent 100%)` + tinted scrim) while preserving `40%+` quiet *liúbái* around typography.
+
+## Surface & Materiality SVG
+- **Aged Xuan-Paper / Silk Grain**: Apply an inline SVG `feTurbulence` (`baseFrequency="0.62"`, `numOctaves="3"`, `opacity: 0.045`, `mix-blend-mode: multiply`, `pointer-events: none`) so wide negative space feels warm and fibrous like museum paper, never sterile beige.
+- **Ink-Wash Mist Edge**: Soften section transitions with a whisper-faint `linear-gradient(180deg, oklch(0.922 0.014 105 / 0.45), transparent)` horizon wash.
+
+## Signature SVG Motifs
+1. **Layered Mountain-Ridge Horizon Divider**: Minimal `viewBox="0 0 240 24"` inline `<svg>` tracing two delicate overlapping ink/celadon ridge curves separating major chapters.
+2. **Carved Cinnabar Collector's Seal (`朱文印`)**: A `26x26` inline `<svg>` square stamp in `--color-accent` (`#A3362C`) with crisp inner seal border next to the author's name or colophon.
+
+## Kinetic Choreography
+- **Slow Ink Diffusion**: `IntersectionObserver` gently unveils chapters (`translateY(14px) -> 0`, `680ms var(--ease-atelier)`); hovering the panoramic scroll plate softly pans `object-position` horizontally (`18% -> 28%`, `900ms ease`) as if unrolling a handscroll; links draw a hairline celadon/cinnabar brush underline (`scaleX(0 -> 1)`).
+
 ## Do / Don't
-- **Do** let empty xuan-paper canvas carry the visual calm—remove borders and containers before adding them.
+- **Do** let empty xuan-paper canvas (`40%+` *liúbái*) and matted scroll plates carry the visual calm—remove unnecessary card boxes.
 - **Do** tune CJK line-height (`1.75+`) and measure (`32–38` Chinese characters per line) for effortless reading.
-- **Don't** paste ink-splash PNGs, bamboo clipart, calligraphic brush fonts for body copy, or rice-paper texture JPEGs behind text.
+- **Don't** plaster raw unmasked landscape JPEGs behind dense text paragraphs, use bamboo clipart, or set body copy in illegible calligraphic brush fonts.
 - **Don't** overuse cinnabar red (`<= 3%` area)—a Song scroll has one or two collector seals, not red headings everywhere.
 
 ## Provenance Card Text

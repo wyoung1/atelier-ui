@@ -1,115 +1,160 @@
-# Custom Painting Translation Protocol
+# Painting-to-UI Translation Protocol (v2 — 7-Dimension Visual Grammar Blueprint)
 
-Read this file **ONLY** when the user names a painting outside the 5 curated presets in
-`presets/index.md` (for example: Vermeer's *Girl with a Pearl Earring*, Monet's *Water Lilies*,
-Rothko's *No. 61*, Klimt's *The Kiss*, Matisse's *The Cut-Outs*, Caravaggio's *Calling of Saint
-Matthew*, or Wu Guanzhong's ink geometry).
+Read this file in **Route A Step 2** (whenever the user names a specific painting or supplies an
+image) or whenever compiling a painting outside the 5 curated presets in `presets/index.md`.
 
-Follow these **6 deterministic engineering steps** to compile any painting into a WCAG-verified,
-anti-slop design system—without relying on vague mood adjectives or pasting images.
-
----
-
-## Step 1: Extract the Painting's Visual Grammar (Not Its Subject Matter)
-
-Record four concrete structural observations before picking any color value:
-
-1. **Value Key & Light Architecture**:
-   - Is the canvas predominantly **light-key** (Monet, Matisse, Vermeer's sunlit plaster wall) or
-     **dark-key / chiaroscuro** (Caravaggio, Rembrandt, Rothko dark fields)?
-   - Where does the single strongest focal contrast live? (e.g. Vermeer: pearl + ultramarine
-     headscarf against deep olive-charcoal backdrop; Rothko: glowing horizontal band against muted
-     field).
-2. **Proportional Pigment Inventory (Target Area Ratios)**:
-   - **Dominant ground (`65–80%`)**: Extract the painting's quietest background ground (wall, sky,
-     aged paper, deep shadow) and **desaturate chroma to `C <= 0.025`** in OKLCH so it never
-     fatigues the eye as a UI canvas.
-   - **Primary ink (`10–20%`)**: Extract the darkest pigment (light mode) or brightest warm
-     highlight pigment (dark mode) for text. Keep slight chroma (`C = 0.008–0.060`)—never `#000`
-     or `#FFF`.
-   - **Secondary surface (`5–10%`)**: Step `L` by `-0.035` to `-0.045` (light mode) or `+0.05`
-     (dark mode) while preserving the ground's hue `H`.
-   - **Focal accent (`<= 5%`)**: Extract the painting's single most iconic high-chroma pigment
-     (Vermeer lapis ultramarine, Klimt antique gold-ochre, Matisse cobalt or vermilion) and
-     verify its contrast both as a fill (with `--color-accent-ink`) and as a foreground accent on
-     `--color-canvas`.
-3. **School -> Edge, Radius, Shadow & Motion Mapping**:
-
-| Painting School / Movement | Border Radius | Borders | Shadows | Motion Feel |
-| :--- | :--- | :--- | :--- | :--- |
-| **Flat-color / Graphic** (Matisse cut-outs, Bauhaus, Ukiyo-e, De Stijl, Pop) | `0px–4px` | Crisp `1.5–2px` solid tinted ink rules | **Ban blur shadows**; use none or `2–3px` hard offset in `--color-border` | Snappy planar snap (`90–140ms`) |
-| **Chiaroscuro / Tenebrism** (Vermeer dark, Caravaggio, Rembrandt, Hopper) | `4px–8px` | Subtle dark-tinted `1px` partitions + faint `inset` highlight | Dark stepped surfaces + single restrained warm/cool directional glow (`<= 0.16` alpha) | Slow cinematic settle (`220–260ms`) |
-| **Diffuse / Atmospheric** (Monet, Turner, Morandi, Rothko, Song ink-wash) | `4px–12px` | Hairlines (`1px`) or tonal surface contrast without boxes | Very soft diffuse shadow **inheriting canvas hue** (`oklch(L C H / 0.08–0.12)`), never `#000` | Gentle drift/fade (`220–280ms`) |
-
-4. **Compositional Layout Primitive**:
-   - Identify one structural asymmetry from the painting to replace the generic centered hero + 3
-     rounded cards:
-     - *Vermeer*: Strong left-side window light rail (`30%`) illuminating a crisp focal subject (`70%`).
-     - *Rothko*: Stacked full-width tonal color bands with generous vertical padding and zero boxed cards.
-     - *Matisse Cut-Outs*: Bold asymmetric modular blocks (`7fr / 5fr`) with crisp paper edges and lively whitespace.
-     - *Monet*: Soft layered horizontal water-horizon bands with airy spacing and no heavy gridlines.
+Never treat a painting as a 5-color swatch card. Follow this **fetch -> visually inspect ->
+decompose across 7 concrete artistic dimensions -> verify** protocol so the finished web UI feels
+unmistakably born from the actual artwork.
 
 ---
 
-## Step 2: Synthesize Temperature-Harmonized Semantic Tokens
+## Step 1: Fetch & Visually Inspect the Real Painting
 
-Never paste default Tailwind red/green/blue (`#EF4444`, `#22C55E`, `#3B82F6`) into a painting
-palette—they clash immediately. Instead, derive semantic colors in OKLCH by matching the painting's
-**lightness band** and **chroma ceiling**:
-
-- **Light-mode canvas (`L ≈ 0.94–0.96`)**: Set semantic text/icon tokens around `L = 0.44–0.50`,
-  matching the painting's chroma range (`C = 0.06–0.09` for muted schools like Morandi/Monet;
-  `C = 0.10–0.16` for bold schools like Matisse/Hokusai):
-  - `--color-success`: hue `145–168`
-  - `--color-warning`: hue `70–82` (never bright yellow text on light canvas—use deep ochre!)
-  - `--color-danger`: hue `24–32`
-  - `--color-info`: hue `225–255`
-- **Dark-mode canvas (`L ≈ 0.18–0.22`)**: Set semantic tokens around `L = 0.66–0.78` with
-  restrained chroma (`C = 0.08–0.15`) so they glow softly without vibrating on dark backgrounds.
+1. Download a verified high-resolution public-domain image and metadata JSON:
+   ```bash
+   python3 scripts/fetch_painting.py "<painting name in EN or ZH>" --output-dir assets
+   ```
+   The script writes `assets/painting.<ext>` and `assets/painting-meta.json` (`title`, `artist`,
+   `date`, `width`, `height`, `aspect_ratio`, `source`, `license`, `attribution`).
+2. **Open and visually inspect `assets/painting.<ext>` directly** before writing a single token.
+   Never design from memory alone—inspect the real pixel composition, edge quality, light falloff,
+   paper/canvas aging, signature stamps, and focal crop regions.
 
 ---
 
-## Step 3: Pick Movement-Appropriate Free Typography
+## Step 2: Write a Concise 7-Dimension Visual Grammar Blueprint
 
-Match historical character in `--font-display` while keeping `--font-body` crisp and modern (ban
-`Inter`, `Roboto`, `Arial`):
+Before writing CSS/HTML, record concrete implementation decisions across all **7 dimensions**
+observed directly from the inspected image:
 
-- **Renaissance / Baroque / Dutch Golden Age** (Vermeer, Rembrandt, Caravaggio): `Cormorant Garamond` or `EB Garamond` / `Newsreader` display + `IBM Plex Sans` or `Source Sans 3` body.
-- **Impressionism / Atmospheric** (Monet, Turner): `Instrument Serif` or `Newsreader` display + `DM Sans` body.
-- **Modernist / Geometric / Bauhaus** (Kandinsky, Klee, Matisse): `Syne` or `Space Grotesk` display + `Plus Jakarta Sans` body.
-- **Abstract Expressionism / Color Field** (Rothko, Newman): `Fraunces` or `Archivo` display + `DM Sans` body.
-- **East Asian Ink / Modern Chinese** (Wu Guanzhong, Bada Shanren, Qi Baishi): `Noto Serif SC` / `Shippori Mincho` display + `Noto Sans SC` + `IBM Plex Sans` body.
+### Dimension 1 — Spatial & Compositional Architecture
+Identify the painting's dominant visual geometry and translate it into CSS Grid tracks (banning
+centered hero + 3 equal rounded cards and flat single-column resumes):
+- **Diagonal dynamic tension** (*Great Wave*, Delacroix, baroque action): asymmetric `1.25fr / 1fr`
+  or `7fr / 5fr` hero pairing heavy artwork mass on one side with open breathing sky + typographic
+  anchor on the other.
+- **Horizontal scroll / *liúbái* void** (*A Thousand Li of Rivers and Mountains*, Song landscapes):
+  `40%+` negative space, wide panoramic horizon divider, offset reading column (`62ch`) flanked by
+  a slim colophon/index rail.
+- **Window light & architectural frame** (*Nighthawks*, Vermeer): dark/quiet framing rail (`240px`)
+  beside a single lit focal stage divided by crisp `1px` mullions.
+- **Neoplastic orthogonal grid** (Mondrian, Bauhaus): continuous `1–2px` shared-border CSS grid
+  (`gap: 1px; background: var(--color-border)`) with asymmetric `2fr 1fr 1fr` cells and `0px` radius.
+- **Tabletop tonal grouping** (Morandi, Chardin): grouped quiet surface trays (`--color-surface`)
+  with sunlit elevated rows (`--color-surface-alt`) and calm breathing margins.
+
+### Dimension 2 — Art-Directed Artwork Integration
+Plan **2–3 deliberate visual appearances** of `./assets/painting.<ext>` (for `editorial` mode;
+reduce to 0–1 quiet thumbnail/header crop in `app` mode):
+1. **Hero Focal Plate or Atmospheric Backdrop**:
+   - **Framed Art Plate**: Asymmetric split with `object-fit: cover`, tailored `object-position`
+     (e.g., `28% 35%` to frame Hokusai's curling crest + Mount Fuji, or `50% 28%` for Vermeer's
+     gaze), subtle museum matting border, and an exhibition plaque (`PLATE 01 · DETAIL`).
+   - **Atmospheric Hero Backdrop**: Full-bleed blurred/toned or soft-masked artwork with a
+     **WCAG-safe readability scrim** (`linear-gradient` using tinted `--color-canvas` at `0.86–0.95`
+     alpha over the text zone) so every text element still passes `>= 4.5:1`.
+2. **Secondary Cropped Detail Plate**: Later in the page (e.g., Philosophy / Notes or Projects
+   interlude), reuse the **same downloaded image** cropped tightly to a different focal zone via
+   `object-position` + `transform: scale(1.06)` on hover, giving multiple curated visual moments
+   from a single asset with zero extra bandwidth.
+3. **Interactive Detail Lens / Plate Shift**: On hover/focus, gently shift `object-position` or scale
+   (`1.03–1.06`, `500ms var(--ease-atelier)`) and reveal a museum caption strip with accurate
+   provenance from `painting-meta.json`.
+
+### Dimension 3 — Lighting, Depth & Atmosphere
+Translate the painting's light source and tonal depth into CSS layers (banning pure black
+`rgba(0,0,0,...)` shadows and generic purple-blue gradients):
+- **Bokashi / Sky Gradation** (Hokusai, Turner, Monet): subtle multi-stop tinted atmospheric
+  backdrop gradient (`linear-gradient` transitioning between canvas cream, mist gray, and horizon
+  indigo at `<= 14%` opacity).
+- **Chiaroscuro Spotlight** (Hopper, Vermeer, Rembrandt): dark tinted base (`L ≈ 0.18–0.22`) +
+  one directional `radial-gradient` light pool (`<= 14%` alpha) + subtle `1px inset` glass highlight.
+- **Atmospheric Depth & Shadows**:
+  - *Flat-color / Graphic schools* (Hokusai, Mondrian, Matisse): **zero blur shadows**; use
+    `2px–4px` hard offset shadows in `--color-border` (`4px 4px 0 var(--color-border)`).
+  - *Diffuse / Atmospheric schools* (Morandi, Song, Monet): hue-inherited diffuse shadows
+    (`oklch(L C H / 0.08–0.14)`).
+
+### Dimension 4 — Brushwork, Materiality & Surface Craft
+Add tactile physicality without heavy JPEG textures or legibility loss:
+- **Inline SVG `feTurbulence` Grain Overlay**: Place a fixed `pointer-events: none` paper/linen/
+  silk grain overlay (`opacity: 0.035–0.055`, `mix-blend-mode: multiply` on light / `soft-light` on
+  dark) using an inline `<svg>` `<filter id="atelier-grain"><feTurbulence type="fractalNoise" .../></filter>`
+  or encoded SVG `data:image/svg+xml` URI.
+  - *Washi / Xuan paper*: `baseFrequency="0.65"`, `numOctaves="3"`, warm low opacity (`0.045`).
+  - *Oil canvas / linen weave*: `baseFrequency="0.85 0.35"`, `numOctaves="2"`, `opacity: 0.04`.
+  - *Mineral / gold-leaf accents*: fine `1px` double-ruled borders (`outline` + `border`), mineral
+    pigment tags, or subtle gold-ochre hairline dividers.
+
+### Dimension 5 — Expressive Typography & Editorial Details
+Ban `Inter`, `Roboto`, and `Arial`. Create bold editorial hierarchy:
+- **Dramatic Display Scale**: Hero `<h1>` MUST command visual authority in `editorial` mode —
+  `clamp(3rem, 7vw, 6.25rem)` with tight display line-height (`0.96–1.08`) and crisp tracking.
+- **Curated Bilingual / Display Pairings**:
+  - *Ukiyo-e / Woodblock*: `Shippori Mincho` + `Noto Serif SC` display, `IBM Plex Sans` + `Noto Sans SC` body, `IBM Plex Mono` catalog indices.
+  - *Song / Chinese Landscape*: `Noto Serif SC` / `Songti SC` + `Newsreader` display, `Noto Sans SC` + `Source Sans 3` body.
+  - *Dutch Golden Age / Baroque*: `Cormorant Garamond` / `EB Garamond` display, `IBM Plex Sans` body.
+  - *Mid-century / Chiaroscuro*: `Fraunces` display, `IBM Plex Sans` body, `IBM Plex Mono` data.
+  - *Modernist / De Stijl / Bauhaus*: `Space Grotesk` / `Syne` display, `Plus Jakarta Sans` body, `JetBrains Mono` indices.
+  - *Impressionism / Still Life*: `Instrument Serif` / `Newsreader` display, `DM Sans` body.
+- **Editorial Craft Details**: Museum catalog markers (`PLATE 01`, `FIG. II`, `01 / EXPERIENCE`),
+  vertical CJK colophons (`writing-mode: vertical-rl`) on decorative side rails or hero cartouches,
+  square vermilion/cinnabar artist seals (`印`), and ruled ledger hairlines with `tabular-nums`.
+
+### Dimension 6 — Signature Motifs & Custom SVG Craft
+Extract **1–2 iconic geometric or ornamental motifs** directly from the inspected painting and draw
+them as clean, minimal inline `<svg>` elements (`stroke="currentColor"`, crisp `viewBox`):
+- *Great Wave*: stylized crest wave rule divider, framed woodblock cartouche border, or Mount Fuji
+  triangular colophon emblem.
+- *A Thousand Li of Rivers and Mountains / Song*: layered mineral mountain silhouette divider +
+  carved square cinnabar collector's seal (`<svg>` stamp).
+- *Nighthawks*: curved diner glass mullion corner bracket + glowing lamp indicator dot.
+- *Mondrian*: asymmetric De Stijl intersection anchor mark (`0px` geometric bars).
+- *Morandi*: minimal vessel silhouette outline divider.
+- *Vermeer*: luminous pearl circle + angled window-light diagonal rule.
+
+### Dimension 7 — Kinetic Choreography & Tactile Micro-interactions
+Bring museum-object tactility without distracting gimmickry (always honor `prefers-reduced-motion`):
+- **Scroll-Linked Staggered Reveals**: `IntersectionObserver` toggling `.is-visible` with gentle
+  translate + opacity choreography (`550–700ms var(--ease-atelier)`, staggered `--delay`).
+- **Tactile Hover & Press Physics**: Flat-color buttons translate `(2px, 2px)` collapsing their hard
+  offset shadow; artwork plates smoothly zoom/shift focal crop; links draw brush-stroke underlines
+  via `scaleX(0 -> 1)`.
+- **Expandable Exhibition Drawers / Cards**: Interactive project or detail rows (`<button aria-expanded>`
+  or `<details>`) smoothly revealing architecture specs, metrics, or notes without cluttering the
+  initial canvas.
+- **Utilitarian Polish**: Working copy-to-clipboard with hue-harmonized tactile toast notification
+  and a clean `@media print` stylesheet that hides chrome and preserves crisp typography.
 
 ---
 
-## Step 4: Emit Tokens with Mandatory Audit Annotations
+## Step 3: Synthesize OKLCH Color System & Semantic Tokens
 
-Always generate `tokens.css` (and Tailwind v4 `@theme` if used) with both hex fallbacks and OKLCH
-values, plus explicit `/* audit: --color-fg on --color-bg */` comments covering:
-1. `--color-ink` on `--color-canvas` and `--color-surface`
-2. `--color-ink-muted` on `--color-canvas` and `--color-surface`
-3. `--color-accent-ink` on `--color-accent`
-4. `--color-success`, `--color-warning`, `--color-danger`, `--color-info` on `--color-canvas`
-
----
-
-## Step 5: Apply Intensity Mode (`editorial` vs `app`)
-
-If the user is building a SaaS dashboard, tool, or mobile app, apply `references/app-adaptation.md`
-immediately after generating the custom tokens: remove atmospheric glows from data tables, enforce
-all 6 interactive state tokens, and keep interactive input borders `>= 3.0:1`.
+Extract proportional pigments from the inspected painting while respecting strict area budgets:
+- **Dominant Canvas (`65–80%`)**: Sample the quietest paper/wall/sky/shadow ground and cap chroma
+  at `C <= 0.025` (`L ≈ 0.94–0.96` light mode; `L ≈ 0.18–0.22` dark mode). Never `#FFFFFF` / `#000000`.
+- **Secondary Surface (`5–10%`)**: Step `L` by `-0.035..-0.045` (light) or `+0.05` (dark), same hue.
+- **Primary & Muted Ink (`10–20%`)**: Sample the darkest pigment (light) or warm highlight (dark)
+  with slight chroma (`C = 0.008–0.065`). Verify `--color-ink-muted` passes `>= 4.5:1` on BOTH
+  `--color-canvas` AND `--color-surface`.
+- **Focal Accent (`<= 5%`)**: Sample 1 primary iconic pigment + optional tiny 1–2% secondary seal/mineral
+  accent.
+- **Temperature-Harmonized Semantics**: Never paste stock Tailwind neon red/green/blue. Derive
+  `--color-success` (`H 145–168`), `--color-warning` (`H 70–82` deep ochre on light!), `--color-danger`
+  (`H 24–32`), and `--color-info` (`H 225–255`) at `L = 0.44–0.50` (light) or `L = 0.66–0.78` (dark).
 
 ---
 
-## Step 6: Validate Mathematically Before Showing the User
+## Step 4: Emit Tokens First & Validate Mathematically
 
-Run both scripts against your generated preview slice or `tokens.css`:
-
-```bash
-python3 scripts/audit_contrast.py <file>
-python3 scripts/audit_slop.py <file>
-```
-
-If any pair fails `4.5:1` (body) or `3.0:1` (large/UI), adjust **only `L` (lightness)** in OKLCH
-first while keeping `H` (hue) and `C` (chroma) locked to the painting's authentic pigment—then
-re-run until both scripts exit `0`.
+1. Emit `tokens.css` (or `<style>` `:root` block) with hex fallbacks, OKLCH overrides, and explicit
+   `/* audit: --color-fg on --color-bg */` comments.
+2. Apply `references/app-adaptation.md` if intensity is `app`.
+3. Run both automated auditors before delivery and fix every `FAIL` or `ERROR`:
+   ```bash
+   python3 scripts/audit_contrast.py <target-files...>
+   python3 scripts/audit_slop.py --mode editorial <target-files...>  # or --mode app
+   ```
+   If any pair fails WCAG AA, adjust **only `L` (lightness)** in OKLCH while locking `H` and `C`
+   to the painting's authentic pigment, then re-run until both scripts exit `0`.

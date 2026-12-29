@@ -152,11 +152,26 @@ All tokens sit inside the sRGB gamut and pass WCAG 2.1 AA (APCA guidance: body `
 - **Editorial**: `2px` structural black gridlines, bold asymmetric 2:1 hero cells, subtle yellow or blue corner index squares (`24px`).
 - **App (`references/app-adaptation.md`)**: Thin gridlines down to `1px` and soften secondary inner table hairlines to `oklch(0.76 0.010 85)` so dense tables remain calm; keep `0px` radius; restrict cadmium red strictly to primary action or danger, using cobalt blue for active navigation state; enforce crisp `2px solid var(--color-accent-blue)` `:focus-visible` outline.
 
+## Art-Directed Artwork Cropping
+- **Fetch command**: `python3 scripts/fetch_painting.py "红黄蓝" --output-dir assets`
+- **Flush Grid Plate**: Embed `./assets/painting.jpg` flush inside one dedicated asymmetric grid cell (`border-radius: 0; border-left: 2px solid var(--color-border)`) with `object-fit: cover; object-position: 50% 50%;` and a stark typographic index plaque (`FIG. 01 · NEOPLASTIC STUDY`) in a crisp `1px` bottom bar.
+- **Secondary Detail Strip**: Crop tightly onto a charcoal-line intersection (`object-position: 28% 72%`, `height: 120px`) as a graphic architectural band separating major editorial sections.
+
+## Surface & Materiality SVG
+- **Matte Oil-Gesso Grain**: Apply an ultra-fine inline SVG `feTurbulence` (`baseFrequency="0.90 0.45"`, `numOctaves="2"`, `opacity: 0.032`, `mix-blend-mode: multiply`, `pointer-events: none`) so gesso cells carry subtle canvas tooth without softening Mondrian's razor-sharp lines.
+
+## Signature SVG Motifs
+1. **De Stijl Intersection Anchor**: A `28x28` inline `<svg>` crosshair dividing four asymmetric rectangles with one tiny cadmium-red (`--color-accent`) corner square for section headers.
+2. **Orthogonal Index Ruler**: Minimal horizontal `<svg>` tick bar (`0px` caps) marking catalog sections (`01`, `02`, `03`).
+
+## Kinetic Choreography
+- **Mechanical Planar Snap**: Zero bounce or float—buttons depress `(2px, 2px)` collapsing `--shadow-press` in `90ms`; expandable grid drawers open with crisp hairline reveal (`150ms cubic-bezier(0.2, 0, 0, 1)`); hovered links swap crisp `2px` underline rules instantaneously.
+
 ## Do / Don't
 - **Do** use shared-border CSS Grids (`gap: 1px` on `--color-border` background) for razor-clean architectural alignment.
-- **Do** keep `80%+` of grid cells neutral (`--color-canvas` or `--color-surface`) so the single red CTA commands instant attention.
+- **Do** keep `80%+` of grid cells neutral (`--color-canvas` or `--color-surface`) so the single red CTA and artwork plate command instant attention.
 - **Don't** color-fill half the layout with red, yellow, and blue blocks—that creates kindergarten kitsch, not De Stijl.
-- **Don't** add `border-radius: 12px` or soft drop shadows to Mondrian cells.
+- **Don't** add `border-radius: 12px` or soft blur drop shadows to Mondrian cells.
 
 ## Provenance Card Text
 > **Inspired by Piet Mondrian's *Composition with Red, Yellow, and Blue* (1930)** — asymmetric hairline grids, zero-radius geometry, and disciplined primary accents.

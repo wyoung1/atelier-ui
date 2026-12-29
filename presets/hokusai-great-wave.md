@@ -146,11 +146,28 @@ All tokens sit inside the sRGB gamut and pass WCAG 2.1 AA (APCA guidance: body `
 - **Editorial**: `2px` woodblock borders, `3px 3px 0` hard-offset shadows on key plates, expressive `Shippori Mincho` headlines, small vermilion seal badges for tags/editions.
 - **App (`references/app-adaptation.md`)**: Drop hard-offset shadows from passive data panels (keep them ONLY on primary CTA buttons and popovers); thin borders to `1px` with softer inner row dividers (`oklch(0.76 0.030 248)`); use `IBM Plex Sans` `600` for UI chrome headings; enforce `2px solid var(--color-accent-seal)` or `--color-accent` `:focus-visible` ring.
 
+## Art-Directed Artwork Cropping
+- **Fetch command**: `python3 scripts/fetch_painting.py "The Great Wave off Kanagawa" --output-dir assets`
+- **Hero Focal Plate**: Display `./assets/painting.jpg` inside a `2px solid var(--color-border)` woodblock plate (`box-shadow: 4px 4px 0 var(--color-border)`) using `object-fit: cover; object-position: 34% 46%;` to frame the towering Prussian-blue crest curving over distant Mount Fuji. Pair with an exhibition plaque (`PLATE 01 · WOODBLOCK DETAIL`) below or tucked in a crisp corner cartouche.
+- **Secondary Detail Plate (Interlude / Philosophy Band)**: Reuse the same image with `object-position: 63% 70%` (zoomed calmly on snow-capped Mount Fuji inside the wave trough) or `object-position: 8% 18%` (the vertical Edo calligraphy cartouche) with a gentle hover focal shift (`scale(1.04)`).
+- **Readability Scrim (If Used as Backdrop)**: Layer a tinted washi-bokashi scrim (`linear-gradient(105deg, oklch(0.955 0.018 88 / 0.94) 48%, oklch(0.955 0.018 88 / 0.52) 100%)`) so all ink copy stays `>= 10:1`.
+
+## Surface & Materiality SVG
+- **Washi Paper Grain (`feTurbulence`)**: Layer a fixed full-viewport inline SVG texture (`opacity: 0.045; mix-blend-mode: multiply; pointer-events: none;`) using `<feTurbulence type="fractalNoise" baseFrequency="0.68" numOctaves="3" stitchTiles="stitch" />` to evoke fibrous mulberry paper without heavy JPEGs.
+- **Bokashi Sky Wash**: Mirror Hokusai's graded twilight horizon behind the hero with a restrained `linear-gradient(180deg, oklch(0.88 0.036 68 / 0.34) 0%, oklch(0.955 0.018 88 / 0) 58%)`.
+
+## Signature SVG Motifs
+1. **Wave-Crest Rule Divider**: Minimal `viewBox="0 0 180 18"` inline `<svg>` repeating two incised Prussian-indigo arc crests flanked by `1px` keyblock lines (`stroke="currentColor" fill="none"`).
+2. **Hanko Vermilion Seal (`印`)**: Crisp `28x28` inline `<svg>` square border in `--color-accent-seal` containing a carved monogram or catalog mark for the hero colophon and footer sign-off.
+
+## Kinetic Choreography
+- **Scroll Reveals**: `IntersectionObserver` staggering sections upward (`translateY(18px) -> 0`, `520ms var(--ease-atelier)`), disabled cleanly under `prefers-reduced-motion: reduce`.
+- **Woodblock Press & Plate Lens**: Primary buttons depress `(2px, 2px)` collapsing their hard offset shadow (`110ms`); art plates gently zoom (`scale(1.04)`) and shift `object-position` over `550ms` on hover; project rows expand smoothly into architectural detail drawers.
+
 ## Do / Don't
-- **Do** preserve generous warm washi negative space so the Prussian blue ink reads like a fine print.
-- **Do** reserve `--color-accent-seal` (`#B13824`) for tiny 1–2% seal accents (badges, live dots, active markers), just like a printmaker's hanko stamp.
-- **Don't** paste wave clipart, Japanese wave SVG backgrounds, or the painting itself into the hero—use color, ink borders, and diagonal balance instead.
-- **Don't** mix blurred gray drop shadows with woodblock outlines.
+- **Do** preserve generous warm washi negative space so the Prussian blue ink and cropped woodblock plates breathe like a fine exhibition print.
+- **Do** reserve `--color-accent-seal` (`#B13824`) for tiny 1–2% seal accents (hanko stamps, live dots, active catalog markers).
+- **Don't** plaster an unmasked busy painting behind raw body paragraphs, use cartoon wave clipart, or mix blurred gray drop shadows with woodblock outlines.
 
 ## Provenance Card Text
 > **Inspired by Katsushika Hokusai's *The Great Wave off Kanagawa* (c. 1831)** — aged washi paper, Prussian-blue keyblocks, hard-offset woodblock planes, and a vermilion seal accent.

@@ -144,11 +144,26 @@ accent button `Lc >= 68`).
 - **Editorial**: Pair `Instrument Serif` display titles (`clamp(2.4rem, 4.5vw, 3.6rem)`) with airy `56–80px` section breathing room and soft `--shadow-float` on focal artifacts.
 - **App (`references/app-adaptation.md`)**: Swap `Instrument Serif` for `DM Sans` `600` inside toolbars, sidebar headers, and table titles; tighten radii to `6–8px`; strengthen interactive input borders to `oklch(0.64 0.024 68)` so form fields remain immediately clear; enforce `2px solid var(--color-accent)` `:focus-visible`.
 
+## Art-Directed Artwork Cropping
+- **Fetch command**: `python3 scripts/fetch_painting.py "莫兰迪静物" --output-dir assets`
+- **Quiet Tabletop Hero Plate**: Present `./assets/painting.jpg` inside a matted `--color-surface-alt` tray (`padding: 14px; border-radius: 14px; box-shadow: var(--shadow-float)`) with `object-fit: cover; object-position: 50% 56%;` emphasizing the softly clustered ceramic horizon line and pale studio wall.
+- **Secondary Tonal Detail**: Crop tightly into the chalky vessel silhouettes (`object-position: 45% 65%`) inside an editorial notes sidebar with a muted hairline caption.
+
+## Surface & Materiality SVG
+- **Chalk-Plaster & Linen Grain**: Layer a soft inline SVG `feTurbulence` (`baseFrequency="0.72"`, `numOctaves="3"`, `opacity: 0.04`, `mix-blend-mode: multiply`, `pointer-events: none`) to convey dry matte pigment over warm putty surfaces.
+
+## Signature SVG Motifs
+1. **Minimal Vessel Silhouette Rule**: A whisper-thin `1px` inline `<svg>` (`viewBox="0 0 120 22"`) outlining three overlapping bottle/bowl necks in `--color-border` as an editorial section break.
+2. **Kiln Stamp Dot**: A tactile terracotta ring-and-dot `<svg>` marker (`10x10`) indicating active reading sections.
+
+## Kinetic Choreography
+- **Unhurried Ceramic Settle**: `IntersectionObserver` gently glides elements (`translateY(12px) -> 0`, `640ms var(--ease-atelier)`); hovered plates lift `2px` while deepening their hue-tinted umber shadow (`--shadow-float`); expandable drawers open with smooth height/opacity easing (`260ms`).
+
 ## Do / Don't
-- **Do** lean on subtle lightness steps (`0.968` / `0.945` / `0.905`) to organize hierarchy quietly.
+- **Do** lean on subtle lightness steps (`0.968` / `0.945` / `0.905`) and matted artwork plates to organize hierarchy quietly.
 - **Do** keep semantic badges muted and mineral (`#3D633E`, `#7D581E`, `#34607D`) so status pills never scream neon.
 - **Don't** lighten `--color-ink-muted` below `4.5:1` on `--color-surface`—Morandi's biggest trap is unreadable beige-on-beige text.
-- **Don't** drop cool gray (`#6B7280`) or pure `#FFFFFF` components into this palette; they clash harshly with the warm linen base.
+- **Don't** drop cool gray (`#6B7280`), pure black drop shadows, or pure `#FFFFFF` components into this palette.
 
 ## Provenance Card Text
 > **Inspired by Giorgio Morandi's *Natura Morta* (1950s)** — chalk-linen neutrals, kiln-fired terracotta accents, and diffuse warm-umber shadows.

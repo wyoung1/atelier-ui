@@ -1,34 +1,50 @@
-# atelier-ui
+# atelier-ui (v2)
 
-> Translate classic world paintings into production Web and App UI design systems — curing the
-> default "AI slop" look (pure `#FFFFFF` canvas, purple-blue gradients, centered hero + three
-> rounded icon cards, `Inter` everywhere, and pure black drop shadows).
+> Translate classic world paintings into museum-grade, art-directed Web and App UI design systems —
+> curing BOTH generic "AI slop" (pure `#FFFFFF`, purple-blue gradients, centered hero + 3 rounded
+> cards, `Inter`, black shadows) AND timid color-only skinning (bland flat resumes that only swap
+> 4 hex codes).
 
-**atelier-ui** is a zero-dependency Agent Skill. Instead of slapping a museum painting onto a hero
-banner as a decorative skin, it compiles a painting's underlying **visual grammar** into hard
-frontend engineering constraints:
+**atelier-ui v2** is a zero-dependency Agent Skill (Python 3 stdlib only, zero API keys, zero pip
+or npm installs). Instead of stopping at a timid color palette or slapping raw JPEGs behind text,
+it fetches and visually inspects the real painting, then compiles its **full 7-dimension visual
+language** into WCAG-verified OKLCH tokens and production UI code:
 
-- **OKLCH color budgets** (`65–80%` tinted canvas, `10–20%` tinted ink, `<= 5%` accent, temperature-harmonized semantic states) with verified WCAG AA contrast floors.
-- **Movement-true layout, radius, elevation, and motion physics** (flat-color woodblocks ban blur shadows; chiaroscuro uses dark bases with restrained warm focal light; diffuse schools inherit background hue into shadows).
-- **Show, Don't Tell previewing**: generates 3 live, interactive UI slices with your **real product name and copy** inside a single offline-capable HTML file so you can choose—or mix—by sight in 10 seconds.
-- **Dual intensity (`editorial` vs `app`)**: automatically adapts expressive painting grammar for high-density SaaS dashboards, dev tools, and mobile apps.
-- **Built-in Python verification**: standard-library `audit_contrast.py` and `audit_slop.py` catch WCAG AA failures and AI-slop regressions before delivery. No API keys, no npm installs.
+1. **Automatic Public-Domain Painting Fetcher (`scripts/fetch_painting.py`)**: Searches and
+   downloads high-resolution paintings in **English or Chinese** (built-in alias map for classics
+   like 《千里江山图》, 《神奈川冲浪里》, 《戴珍珠耳环的少女》, 《夜鹰》, 《星月夜》 + open
+   fallback across Art Institute of Chicago, Metropolitan Museum of Art, and Wikimedia Commons).
+2. **Smart Two-Route Workflow**:
+   - **Route A (You named a painting or gave an image)**: Fetches the painting, visually inspects
+     it, builds a 7-Dimension Visual Grammar Blueprint, and implements straight away—**no forced
+     3-option picker**.
+   - **Route B (Open brief, no painting named)**: Generates a 3-slice interactive preview board
+     populated with your real product copy so you can pick or mix in 10 seconds.
+3. **7 Concrete Artistic Dimensions**: Spatial & compositional architecture, art-directed cropped
+   artwork plates with WCAG-safe scrims, lighting/depth/atmosphere, inline SVG `feTurbulence`
+   surface materiality, expressive display typography & editorial details, painting-derived inline
+   SVG motifs, and tactile kinetic micro-interactions.
+4. **Dual Intensity (`editorial` vs `app`)**: Full museum-grade artistic expression for portfolios,
+   launches, and editorial sites; automatic de-noising and 6-state token rigor for SaaS dashboards,
+   dev tools, and mobile apps.
+5. **Upgraded Python Verification Suite**: `audit_contrast.py` (OKLCH/hex/rgb WCAG 2.1 AA) and
+   `audit_slop.py --mode editorial|app` (catches both classic AI slop and timid color-only skinning).
 
 ---
 
 ## Included Painting Presets
 
-| Preset | Masterwork | Mode | Signature Grammar | Best For |
+| Preset | Masterwork | Mode | Signature Grammar & Craft | Best For |
 | :--- | :--- | :--- | :--- | :--- |
-| **Hopper** | *Nighthawks* (1942) | Dark | Midnight teal-slate rail + single warm diner-lamp focal area | AI / dev tools, IDEs, dark dashboards |
-| **Mondrian** | *Composition with Red, Yellow, and Blue* (1930) | Light | `0px` radius, asymmetric 1–2px hairline grid, primary accents `<= 5%` | Docs, B2B, engineering & geek tools |
-| **Morandi** | *Natura Morta* (1950s) | Light | Chalk-linen putty, dusty terracotta clay, diffuse hue-tinted shadows | Calm daily apps, journaling, finance, SaaS |
-| **Hokusai** | *The Great Wave off Kanagawa* (c. 1831) | Light | Aged washi cream, Prussian indigo, woodblock hard-offset shadows | Launches, cultural/creative web, social-share pages |
-| **Song Landscape** | Fan Kuan / Northern Song ink-wash (宋代山水) | Light | Xuan-paper celadon-ivory, 40%+ negative space (留白), cinnabar seal | Chinese reading, knowledge bases, long-form blogs |
+| **Hopper** | *Nighthawks* (1942) | Dark | Midnight teal-slate rail + warm diner-lamp spotlight, glass mullions, cinematic dark plates | AI / dev tools, IDEs, dark portfolios, dark SaaS |
+| **Mondrian** | *Composition with Red, Yellow, and Blue* (1930) | Light | `0px` radius, asymmetric `1–2px` hairline grid, matte gesso grain, primary accents `<= 5%` | Docs, engineering sites, B2B, geek tools |
+| **Morandi** | *Natura Morta* (1950s) | Light | Chalk-linen putty, dusty terracotta clay, plaster texture, vessel SVG divider, hue-tinted shadows | Calm daily apps, journaling, finance, editorial |
+| **Hokusai** | *The Great Wave off Kanagawa* (c. 1831) | Light | Aged washi grain, bokashi sky wash, Prussian indigo keyblocks, cropped wave/Fuji plates, vermilion seal | Portfolios, launches, creative & bilingual web |
+| **Song Landscape** | Northern Song Landscape (宋代山水 / 《千里江山图》) | Light | Xuan-paper grain, `40%+` *liúbái* negative space, panoramic scroll crop, mountain SVG divider, cinnabar seal | Chinese reading, portfolios, knowledge bases, essays |
 
-Need a painting outside these five (Vermeer, Rothko, Monet, Klimt, Matisse, Bauhaus)? `atelier-ui`
-includes a structured [`references/translation-protocol.md`](references/translation-protocol.md) to
-compile any painting on the fly and validate its contrast mathematically.
+Need any other painting (Vermeer, Monet, Van Gogh, Klimt, Rothko, Matisse, Wang Ximeng, Huang
+Gongwang)? Route A fetches the real public-domain image automatically and compiles it via
+[`references/translation-protocol.md`](references/translation-protocol.md).
 
 ---
 
@@ -38,91 +54,65 @@ compile any painting on the fly and validate its contrast mathematically.
 templates, and scripts).
 
 ### Claude Code
-Clone or copy this folder into your user or project skills directory:
-
 ```bash
-# User-level (available in all projects)
 cp -r /path/to/atelier-ui ~/.claude/skills/atelier-ui
-
-# Or project-level
+# Or project-level:
 cp -r /path/to/atelier-ui ./.claude/skills/atelier-ui
 ```
 
-### Codex CLI / OpenAI Agents
-```bash
-cp -r /path/to/atelier-ui ~/.codex/skills/atelier-ui
-```
-
-### Other Agent Harnesses (Cursor, Windsurf, OpenCode, Antigravity, etc.)
-Place the `atelier-ui/` folder in your agent's configured skills directory (for example
-`~/.agents/skills/atelier-ui` or `.agents/skills/atelier-ui`) so the agent discovers `SKILL.md`.
+### Codex CLI / OpenAI Agents / Antigravity / Cursor / OpenCode
+Copy `atelier-ui/` into your agent's skills directory (e.g. `~/.codex/skills/atelier-ui`,
+`~/.agents/skills/atelier-ui`, or `.agents/skills/atelier-ui`).
 
 ---
 
 ## Usage Examples
 
 ### English
-- *"Fix the AI slop UI in `src/app/page.tsx` using a painting-inspired design system."*
-- *"Make this AI coding dashboard look like Hopper's Nighthawks, app intensity."*
-- *"Design a landing page for our database startup inspired by classic world paintings — show me 3 previews first."*
-- *"Mix Mondrian grid + Morandi palette + App intensity for my documentation portal."*
-- *"Build a portfolio inspired by Vermeer's Girl with a Pearl Earring."*
+- *"Redesign my personal portfolio inspired by Hokusai's The Great Wave off Kanagawa."* *(Route A — fetches painting & builds directly)*
+- *"Build a dark AI agent workbench inspired by Hopper's Nighthawks, app intensity."* *(Route A, app mode)*
+- *"Fix the AI slop UI in `src/app/page.tsx` using a classic painting — show me 3 previews first."* *(Route B)*
+- *"Create an editorial launch page inspired by Vermeer's Girl with a Pearl Earring."* *(Route A — custom painting)*
 
 ### 中文
-- 「用名画美化这个页面，去掉 AI 味。」
-- 「从世界名画获取设计灵感，给我的知识库产品做 3 个预览方案。」
-- 「把这个 SaaS 后台改成霍珀《夜鹰》风格的深色模式，保持应用级信息密度。」
-- 「用宋代山水留白美学重构这个中文阅读页面。」
-- 「混搭一下：蒙德里安的网格结构 + 莫兰迪配色 + App 模式。」
+- 「参考《千里江山图》重新设计我的个人主页，要真正有艺术设计感，不要只换个颜色。」*(Route A)*
+- 「用葛饰北斋《神奈川冲浪里》的视觉语言重构这个作品集页面。」*(Route A)*
+- 「从世界名画获取设计灵感，给我的知识库产品做 3 个预览方案。」*(Route B)*
+- 「把这个 SaaS 后台改成霍珀《夜鹰》风格的深色模式，保持应用级信息密度。」*(Route A, app mode)*
 
 ---
 
-## How the Workflow Runs
+## Running the Scripts Manually
 
-1. **Phase 0 — Context Detection**: Reads your existing code/copy first instead of asking redundant questions.
-2. **Phase 1 — One Combined Question**: Only asks what cannot be inferred (editorial vs app, light vs dark, preferred painting).
-3. **Phase 2 — 3-Slice Interactive Preview Board (Stops for your pick)**: Populates `templates/preview-board.html` with your actual product name and copy, lets you toggle `Editorial / App` and mix `Layout × Palette`, and waits for your choice.
-4. **Phase 3 — Token-First Build**: Loads only the selected preset(s), writes `tokens.css` (or Tailwind v4 `@theme`) first, then builds or restyles the UI.
-5. **Phase 4 — Automated Audit & Self-Fix**: Runs `audit_contrast.py` and `audit_slop.py` and resolves every error before handoff.
+All three scripts use **Python 3 standard library only** (`python3 >= 3.8`, zero pip packages).
 
----
-
-## Running the Audit Scripts Manually
-
-Both scripts require **Python 3 standard library only** (`python3 >= 3.8`, zero third-party packages).
-
-### 1. WCAG 2.1 Contrast Audit (`scripts/audit_contrast.py`)
-Parses CSS/HTML for `oklch()`, `#hex`, and `rgb()` tokens, converts OKLCH to sRGB, and validates
-explicit `--fg`/`--bg` pairs, `/* audit: --color-ink on --color-canvas */` comments, and scoped
-ink-on-surface heuristics.
+### 1. Public-Domain Painting Fetcher (`scripts/fetch_painting.py`)
+Downloads a verified high-resolution image (`>= 600px` wide, valid JPEG/PNG/WebP magic bytes) to
+`<output-dir>/painting.<ext>` and writes `<output-dir>/painting-meta.json`.
 
 ```bash
-# Audit an HTML or CSS file automatically
-python3 scripts/audit_contrast.py templates/preview-board.html
+# English query
+python3 scripts/fetch_painting.py "The Great Wave off Kanagawa" --output-dir assets
 
-# Audit explicit foreground / background colors directly
+# Chinese query (built-in classic alias map + open fallback)
+python3 scripts/fetch_painting.py "千里江山图" --output-dir assets --max-width 2000
+python3 scripts/fetch_painting.py "戴珍珠耳环的少女" --output-dir assets
+```
+
+### 2. WCAG 2.1 Contrast Audit (`scripts/audit_contrast.py`)
+```bash
+python3 scripts/audit_contrast.py path/to/index.html
 python3 scripts/audit_contrast.py --fg "oklch(0.930 0.028 92)" --bg "oklch(0.205 0.022 215)"
-
-# Inspect all flags
-python3 scripts/audit_contrast.py --help
 ```
 
-Exit codes: `0` all pass, `1` one or more failures, `2` usage/parse error.
-
-### 2. Anti-Slop Static Audit (`scripts/audit_slop.py`)
-Scans HTML/CSS for purple-blue slop gradients, pure black shadows (`rgba(0,0,0,...)` / `#000`),
-default `Inter`/`Roboto`/`Arial` primary fonts, missing `:focus-visible`, pure `#FFFFFF` page
-backgrounds, accent overuse, and centered-hero + 3-rounded-card clichés.
-
+### 3. Anti-Slop & Anti-Timid-Skinning Audit (`scripts/audit_slop.py`)
 ```bash
-# Audit target HTML/CSS files
-python3 scripts/audit_slop.py templates/preview-board.html src/styles/tokens.css
+# Editorial mode (default): checks classic AI slop + timid color-only skinning
+python3 scripts/audit_slop.py --mode editorial path/to/index.html
 
-# Inspect all flags and rules
-python3 scripts/audit_slop.py --help
+# App mode: checks classic AI slop while allowing compact SaaS typography & minimal artwork
+python3 scripts/audit_slop.py --mode app path/to/dashboard.html
 ```
-
-Exit codes: `0` no `ERROR` findings, `1` one or more `ERROR` findings, `2` usage error.
 
 ---
 
@@ -130,32 +120,23 @@ Exit codes: `0` no `ERROR` findings, `1` one or more `ERROR` findings, `2` usage
 
 ```text
 atelier-ui/
-├── SKILL.md                           # Phased controller & progressive-disclosure directory (<200 lines)
-├── README.md                          # Human guide, installation, usage, and CLI docs
+├── SKILL.md                           # v2 controller (Route A/B, 7 artistic dimensions, <= 210 lines)
+├── README.md                          # Guide, installation, usage examples, and script CLI docs
 ├── presets/
-│   ├── index.md                       # 5-preset lookup matrix + cross-preset mixing rules
-│   ├── hopper-nighthawks.md           # Dark-mode chiaroscuro preset (AI / dev tools)
-│   ├── mondrian-de-stijl.md           # Asymmetric hairline grid preset (docs / B2B / geek)
-│   ├── morandi-still-life.md          # Calm dusty-mineral preset (everyday apps / SaaS)
-│   ├── hokusai-great-wave.md          # Ukiyo-e Prussian indigo + woodblock offset preset
-│   └── song-landscape.md              # Song ink-wash xuan-paper + 40% negative space preset
+│   ├── index.md                       # 5-preset lookup matrix, route guide & mixing rules
+│   ├── hopper-nighthawks.md           # Dark chiaroscuro preset + crop, grain, SVG motifs, motion
+│   ├── mondrian-de-stijl.md           # Asymmetric hairline grid preset + craft & motion recipes
+│   ├── morandi-still-life.md          # Calm dusty-mineral preset + plaster grain, vessel SVG, motion
+│   ├── hokusai-great-wave.md          # Ukiyo-e Prussian indigo + wave/Fuji crops, washi grain, seal
+│   └── song-landscape.md              # Song ink-wash xuan-paper + scroll crop, mountain SVG, seal
 ├── references/
-│   ├── app-adaptation.md              # SaaS / dashboard / mobile de-noising & state tokens
-│   ├── anti-slop-rules.md             # Banned patterns, quantified rules & real pitfalls
-│   └── translation-protocol.md        # Protocol to compile any painting outside the 5 presets
+│   ├── translation-protocol.md        # Visual inspection & 7-Dimension Visual Grammar Blueprint
+│   ├── anti-slop-rules.md             # Classic AI slop + Timid Color-Only Skinning bans & fixes
+│   └── app-adaptation.md              # SaaS / dashboard / mobile de-noising & 6-state matrix
 ├── templates/
-│   └── preview-board.html             # Zero-dependency interactive 3-slice preview + mixer
+│   └── preview-board.html             # Route B interactive 3-slice preview + live mixer
 └── scripts/
-    ├── audit_contrast.py              # OKLCH/hex/rgb WCAG 2.1 contrast ratio checker
-    └── audit_slop.py                  # Static AI-slop detector (gradients, shadows, fonts, focus)
+    ├── fetch_painting.py              # Public-domain painting fetcher (EN/ZH -> AIC/Met/Wikimedia)
+    ├── audit_contrast.py              # OKLCH/hex/rgb WCAG 2.1 contrast ratio auditor
+    └── audit_slop.py                  # Static AI-slop + timid-skinning auditor (--mode editorial|app)
 ```
-
----
-
-## Launch & Showcase Ideas
-
-If you share or demo `atelier-ui` with your team or community, three formats communicate its value instantly:
-
-1. **Before / After "AI Slop vs. Painting" Split**: Take a generic purple-gradient + 3-card SaaS landing page and show the same product copy recompiled into *Hopper's Nighthawks* (dark) and *Mondrian* (light), with zero text changes.
-2. **10-Second Preview Board Recording**: Screen-record opening `templates/preview-board.html`, toggling `Editorial -> App`, and live-mixing *"Mondrian Grid + Morandi Palette"* on a real product slice.
-3. **Audit Receipt Screenshot**: Show `audit_slop.py` flagging 6 errors on the original AI page and both `audit_contrast.py` and `audit_slop.py` exiting `0` after `atelier-ui` finishes.
